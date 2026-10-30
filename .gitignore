@@ -16,3 +16,17 @@ Thumbs.db
 # Editor
 .vscode/
 .idea/
+
+# Local audit artifacts (not part of the site)
+Portfolio v3/AI-SLOP-AUDIT-REPORT.md
+Portfolio v3/audit-*.png
+
+# Logs, caches, test output
+*.log
+.cache/
+.turbo/
+.eslintcache
+coverage/
+playwright-report/
+test-results/
+desktop.ini
