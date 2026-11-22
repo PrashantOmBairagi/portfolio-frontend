@@ -37,7 +37,7 @@ const CAPABILITIES: SkillCategory[] = [
     title: "Databases",
     subtitle: "Data Modeling & Integrity",
     description:
-      "Normalized schemas in 3NF across MySQL and PostgreSQL. Foreign key cascades, indexed queries, per-user isolation. I actually enjoy writing SQL.",
+      "Normalized schemas in 3NF across MySQL and PostgreSQL. Foreign key cascades, indexed queries, per-user isolation. Relational indexing, 3NF schemas, query profiling with EXPLAIN ANALYZE.",
     icon: Database,
     accentColor: "#38bdf8",
     skills: [
@@ -55,7 +55,7 @@ const CAPABILITIES: SkillCategory[] = [
     title: "Cloud & DevOps",
     subtitle: "Deployment & Infrastructure",
     description:
-      "Docker multi-stage builds deployed to AWS EC2. Nginx reverse proxy with SSL. Linux daemons, security groups, health checks. The unglamorous stuff that keeps things running.",
+      "Docker multi-stage builds deployed to AWS EC2. Nginx reverse proxy with SSL. Linux daemons, security groups, health checks. Production operational tooling and deployment automation.",
     icon: Cloud,
     accentColor: "#fb923c",
     skills: [
@@ -73,7 +73,7 @@ const CAPABILITIES: SkillCategory[] = [
     title: "Problem Solving & Hardware",
     subtitle: "Algorithms + Embedded Systems",
     description:
-      "200+ LeetCode problems. ATmega328 firmware in C++. I understand things from transistor-level signals to JVM garbage collection. Breadth matters.",
+      "200+ LeetCode problems. ATmega328 firmware in C++. I understand things from transistor-level signals to JVM garbage collection. End-to-end integration: hardware signals to cloud infra.",
     icon: Cpu,
     accentColor: "#a78bfa",
     skills: [
@@ -99,7 +99,7 @@ export default function SkillsBento() {
         {/* Header — no eyebrow, conversational */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 pb-6 border-b border-zinc-800">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-zinc-100">
-            What I actually work with
+            Technical Stack & Core Capabilities
           </h2>
           <p className="mt-4 md:mt-0 text-xs sm:text-sm text-zinc-400 font-mono max-w-[42ch]">
             From circuit boards to cloud servers.

@@ -66,16 +66,6 @@ export default function Hero() {
         </svg>
       </div>
 
-      {/* Floating Coral Blob — organic drift */}
-      <div
-        className="absolute top-1/3 left-1/4 w-[480px] h-[480px] md:w-[550px] md:h-[550px] rounded-full blur-[140px] pointer-events-none opacity-15"
-        style={{
-          background: "radial-gradient(circle, #ff6b52 0%, transparent 70%)",
-          animation: "hero-blob-float 18s ease-in-out infinite",
-        }}
-        aria-hidden="true"
-      />
-
       <div className="relative mx-auto max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         {/* Left Column */}
         <motion.div
@@ -94,7 +84,7 @@ export default function Hero() {
           {/* Headline */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tighter text-zinc-50 leading-[1.08] mb-6">
             I build backends that{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-zinc-100 via-zinc-200 to-zinc-400">
+            <span className="text-zinc-100 font-extrabold">
               don&apos;t go down
             </span>{" "}
             on a Friday night.
@@ -130,7 +120,7 @@ export default function Hero() {
           {/* Resume date */}
           <div className="flex items-center gap-2 font-mono text-xs text-zinc-400 mb-8 pl-1">
             <CheckCircle size={14} className="text-zinc-400" weight="bold" />
-            <span>Updated August 2026</span>
+            <span>Updated November 2026</span>
           </div>
 
           {/* Social links */}

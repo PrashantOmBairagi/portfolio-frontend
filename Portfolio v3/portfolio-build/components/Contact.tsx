@@ -23,6 +23,7 @@ export default function Contact() {
     phone: "",
     email: "",
     message: "",
+    website: "",
   });
 
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -78,6 +79,7 @@ export default function Contact() {
       phone: formData.phone.trim() || undefined,
       email: formData.email.trim(),
       message: formData.message.trim(),
+      website: formData.website || undefined,
     };
 
     try {
@@ -89,7 +91,7 @@ export default function Contact() {
 
       if (response.ok) {
         setStatus("success");
-        setFormData({ name: "", phone: "", email: "", message: "" });
+        setFormData({ name: "", phone: "", email: "", message: "", website: "" });
       } else if (response.status === 400) {
         const serverErrors = await response.json();
         setFieldErrors(serverErrors);
@@ -277,6 +279,32 @@ export default function Contact() {
                 <form onSubmit={handleSubmit} className="space-y-4" noValidate aria-busy={status === "loading"}>
                   <div className="sr-only" role="status" aria-live="polite">
                     {status === "loading" ? "Sending your message" : ""}
+                  </div>
+
+                  {/* Honeypot field for bot protection */}
+                  <div
+                    style={{
+                      opacity: 0,
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      height: 0,
+                      width: 0,
+                      zIndex: -1,
+                      overflow: "hidden",
+                    }}
+                    aria-hidden="true"
+                  >
+                    <label htmlFor="contact-website">Website</label>
+                    <input
+                      id="contact-website"
+                      name="website"
+                      type="text"
+                      value={formData.website}
+                      onChange={(e) => handleInputChange("website", e.target.value)}
+                      autoComplete="off"
+                      tabIndex={-1}
+                    />
                   </div>
                   <div>
                     <label htmlFor="contact-name" className="block text-xs font-mono text-zinc-400 mb-1.5">
