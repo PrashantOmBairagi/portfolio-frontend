@@ -63,8 +63,8 @@ export default function TechStrip() {
 
       <div className="relative mx-auto max-w-7xl">
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ y: 12 }}
+          whileInView={{ y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
           className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8"
@@ -74,7 +74,7 @@ export default function TechStrip() {
               Things I use in production
             </h2>
           </div>
-          <div className="flex items-center gap-4 text-xs font-mono text-zinc-500">
+          <div className="flex items-center gap-4 text-xs font-mono text-zinc-400">
             <span className="flex items-center gap-1.5 text-zinc-400">
               <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
               All proven in deployment
@@ -87,8 +87,8 @@ export default function TechStrip() {
           {TECH_ITEMS.map((item, idx) => (
             <motion.div
               key={item.name}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ y: 12 }}
+              whileInView={{ y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: idx * 0.04, ease: [0.23, 1, 0.32, 1] }}
               className="group relative flex flex-col items-center justify-center p-4 rounded-lg border border-zinc-800/80 bg-zinc-900/40 transition-all duration-200 hover:border-zinc-700 hover:bg-zinc-900/90 hover:-translate-y-0.5"
@@ -106,7 +106,7 @@ export default function TechStrip() {
               <span className="text-xs font-semibold text-zinc-200 text-center tracking-tight mb-0.5">
                 {item.name}
               </span>
-              <span className="text-[10px] font-mono text-zinc-500 text-center">
+              <span className="text-xs font-mono text-zinc-400 text-center">
                 {item.category}
               </span>
             </motion.div>

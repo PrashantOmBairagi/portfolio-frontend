@@ -15,6 +15,8 @@ import {
   BracketsCurly,
 } from "@phosphor-icons/react";
 import { useState } from "react";
+import JsonHighlight from "./JsonHighlight";
+import { formatJsonResponse } from "../lib/json-highlight";
 
 export default function Hero() {
   const [activeTab, setActiveTab] = useState<"api" | "schema">("api");
@@ -23,17 +25,6 @@ export default function Hero() {
   const [apiError, setApiError] = useState<string>("");
   const [apiStatus, setApiStatus] = useState<number | null>(null);
   const [apiLatency, setApiLatency] = useState<number | null>(null);
-
-  const handleResumeClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    window.open("/assets/resume.pdf", "_blank");
-    const link = document.createElement("a");
-    link.href = "/assets/resume.pdf";
-    link.download = "Prashant_Bairagi_Resume.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
   const hitApi = async () => {
     setApiState("loading");
@@ -47,11 +38,11 @@ export default function Hero() {
         headers: { Accept: "application/json" },
       });
       if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-      const data = await res.json();
+      const data: unknown = await res.json();
       const latency = Math.round(performance.now() - start);
       setApiLatency(latency);
       setApiStatus(res.status);
-      setApiResponse(JSON.stringify(data, null, 2));
+      setApiResponse(formatJsonResponse(data));
       setApiState("success");
     } catch (err) {
       const latency = Math.round(performance.now() - start);
@@ -88,8 +79,8 @@ export default function Hero() {
       <div className="relative mx-auto max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
         {/* Left Column */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 20 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
           className="lg:col-span-7 flex flex-col items-start"
         >
@@ -126,28 +117,29 @@ export default function Hero() {
               <ArrowUpRight size={16} weight="bold" />
             </a>
 
-            <button
-              onClick={handleResumeClick}
+            <a
+              href="/assets/resume.pdf"
+              download="Prashant_Bairagi_Resume.pdf"
               className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-200 font-mono font-medium text-[16px] transition-all duration-200 hover:border-[#ff6b52] hover:text-white hover:bg-zinc-800 active:scale-[0.97]"
             >
               <DownloadSimple size={16} className="text-[#ff6b52]" weight="bold" />
               <span>Resume</span>
-            </button>
+            </a>
           </div>
 
           {/* Resume date */}
-          <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-500 mb-8 pl-1">
+          <div className="flex items-center gap-2 font-mono text-xs text-zinc-400 mb-8 pl-1">
             <CheckCircle size={14} className="text-zinc-400" weight="bold" />
             <span>Updated August 2026</span>
           </div>
 
           {/* Social links */}
-          <div className="flex flex-wrap items-center gap-6 pt-6 border-t border-zinc-800/80 w-full font-mono text-xs text-zinc-500">
+          <div className="flex flex-wrap items-center gap-6 pt-6 border-t border-zinc-800/80 w-full font-mono text-xs text-zinc-400">
             <a
               href="https://github.com/PrashantOmBairagi"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-zinc-300 transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-11 hover:text-zinc-300 transition-colors"
             >
               <GithubLogo size={16} />
               <span>@PrashantOmBairagi</span>
@@ -156,7 +148,7 @@ export default function Hero() {
               href="https://www.linkedin.com/in/prashant-bairagi-kmlpr/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-zinc-300 transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-11 hover:text-zinc-300 transition-colors"
             >
               <LinkedinLogo size={16} />
               <span>LinkedIn</span>
@@ -165,7 +157,7 @@ export default function Hero() {
               href="https://leetcode.com/u/prashantbairagi2018/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 hover:text-zinc-300 transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-11 hover:text-zinc-300 transition-colors"
             >
               <Code size={16} />
               <span>200+ LeetCode</span>
@@ -175,8 +167,8 @@ export default function Hero() {
 
         {/* Right Column — API Tester + ER Schema */}
         <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={{ x: 20 }}
+          animate={{ x: 0 }}
           transition={{ duration: 0.65, delay: 0.15, ease: [0.23, 1, 0.32, 1] }}
           className="lg:col-span-5"
         >
@@ -193,8 +185,8 @@ export default function Hero() {
               <div className="flex items-center bg-zinc-950 p-0.5 rounded-lg border border-zinc-800">
                 <button
                   onClick={() => setActiveTab("api")}
-                  className={`px-3 py-1 rounded text-xs font-mono transition-colors flex items-center gap-1.5 ${
-                    activeTab === "api" ? "bg-zinc-800 text-zinc-100 font-medium" : "text-zinc-500 hover:text-zinc-300"
+                  className={`px-3 py-1 min-h-11 rounded text-xs font-mono transition-colors flex items-center gap-1.5 ${
+                    activeTab === "api" ? "bg-zinc-800 text-zinc-100 font-medium" : "text-zinc-400 hover:text-zinc-300"
                   }`}
                 >
                   <BracketsCurly size={13} />
@@ -202,8 +194,8 @@ export default function Hero() {
                 </button>
                 <button
                   onClick={() => setActiveTab("schema")}
-                  className={`px-3 py-1 rounded text-xs font-mono transition-colors flex items-center gap-1.5 ${
-                    activeTab === "schema" ? "bg-zinc-800 text-zinc-100 font-medium" : "text-zinc-500 hover:text-zinc-300"
+                  className={`px-3 py-1 min-h-11 rounded text-xs font-mono transition-colors flex items-center gap-1.5 ${
+                    activeTab === "schema" ? "bg-zinc-800 text-zinc-100 font-medium" : "text-zinc-400 hover:text-zinc-300"
                   }`}
                 >
                   <TreeStructure size={13} />
@@ -216,7 +208,7 @@ export default function Hero() {
                 <button
                   onClick={hitApi}
                   disabled={apiState === "loading"}
-                  className="p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition-colors disabled:opacity-50"
+                  className="inline-flex items-center justify-center min-w-11 min-h-11 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition-colors disabled:opacity-50"
                   title="Send GET request"
                   aria-label="Send GET request"
                 >
@@ -227,7 +219,7 @@ export default function Hero() {
                   )}
                 </button>
               ) : (
-                <div className="flex items-center gap-1 text-[#ff6b52] text-[11px] font-mono font-medium">
+                <div className="flex items-center gap-1 text-[#ff6b52] text-xs font-mono font-medium">
                   <span>3NF Relational</span>
                 </div>
               )}
@@ -240,12 +232,12 @@ export default function Hero() {
                 <div className="flex-1 flex flex-col p-4 font-mono text-xs overflow-y-auto">
                   {/* Endpoint bar */}
                   <div className="flex items-center gap-2 mb-4 p-3 rounded-lg border border-zinc-800 bg-zinc-900/60">
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-[11px]">GET</span>
-                    <span className="text-zinc-300 text-[11px] truncate">/api/v1/public/info</span>
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-xs">GET</span>
+                    <span className="text-zinc-300 text-xs truncate">/api/v1/public/info</span>
                     <button
                       onClick={hitApi}
                       disabled={apiState === "loading"}
-                      className="ml-auto px-3 py-1.5 rounded-md bg-[#ff6b52] text-zinc-950 font-bold text-[11px] hover:bg-[#ff816b] transition-colors disabled:opacity-50 active:scale-[0.97]"
+                      className="ml-auto inline-flex items-center justify-center min-h-11 px-3 py-1.5 rounded-md bg-[#ff6b52] text-zinc-950 font-bold text-xs hover:bg-[#ff816b] transition-colors disabled:opacity-50 active:scale-[0.97]"
                     >
                       {apiState === "loading" ? "Sending..." : "Send"}
                     </button>
@@ -254,28 +246,28 @@ export default function Hero() {
                   {/* Response area */}
                   <div className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 p-4 overflow-y-auto">
                     {apiState === "idle" && (
-                      <div className="h-full flex flex-col items-center justify-center text-zinc-500 gap-3">
+                      <div className="h-full flex flex-col items-center justify-center text-zinc-400 gap-3">
                         <BracketsCurly size={28} className="text-zinc-600" />
-                        <span className="text-[11px]">Hit &quot;Send&quot; to query the live Spring Boot backend</span>
-                        <span className="text-[10px] text-zinc-600">Returns Kharcha Pani service metadata</span>
+                        <span className="text-xs">Hit &quot;Send&quot; to query the live Spring Boot backend</span>
+                        <span className="text-xs text-zinc-400">Returns Kharcha Pani service metadata</span>
                       </div>
                     )}
 
                     {apiState === "loading" && (
-                      <div className="h-full flex flex-col items-center justify-center text-zinc-500 gap-3">
+                      <div className="h-full flex flex-col items-center justify-center text-zinc-400 gap-3">
                         <SpinnerGap size={28} className="animate-spin text-[#ff6b52]" />
-                        <span className="text-[11px]">Fetching from live backend...</span>
+                        <span className="text-xs">Fetching from live backend...</span>
                       </div>
                     )}
 
                     {apiState === "error" && (
                       <div className="h-full flex flex-col items-center justify-center gap-3">
                         <WarningCircle size={28} className="text-amber-400" />
-                        <span className="text-[11px] text-zinc-400">Request failed</span>
-                        <span className="text-[10px] text-zinc-500 max-w-[35ch] text-center">{apiError}</span>
+                        <span className="text-xs text-zinc-400">Request failed</span>
+                        <span className="text-xs text-zinc-400 max-w-[35ch] text-center">{apiError}</span>
                         <button
                           onClick={hitApi}
-                          className="mt-1 px-3 py-1.5 rounded-md border border-zinc-700 text-[11px] text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors"
+                          className="mt-1 inline-flex items-center justify-center min-h-11 px-3 py-1.5 rounded-md border border-zinc-700 text-xs text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors"
                         >
                           Retry
                         </button>
@@ -284,7 +276,7 @@ export default function Hero() {
 
                     {apiState === "success" && (
                       <div>
-                        <div className="flex items-center gap-2 mb-3 text-[11px] font-medium">
+                        <div className="flex items-center gap-2 mb-3 text-xs font-medium">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
                           <span className="text-emerald-400">
                             {apiStatus ?? 200} OK
@@ -294,7 +286,7 @@ export default function Hero() {
                             {apiLatency !== null ? `${apiLatency} ms` : "— ms"}
                           </span>
                           <span className="text-zinc-600">·</span>
-                          <span className="text-zinc-500">Kharcha Pani</span>
+                          <span className="text-zinc-400">Kharcha Pani</span>
                         </div>
                         <pre className="text-zinc-300 text-[15px] leading-relaxed whitespace-pre-wrap break-words">
                           <JsonHighlight json={apiResponse} />
@@ -319,7 +311,7 @@ export default function Hero() {
 
             {/* Bottom bar — only show on success */}
             {activeTab === "api" && apiState === "success" && (
-              <div className="px-4 py-2.5 bg-zinc-950 border-t border-zinc-800 flex items-center justify-between text-[11px] font-mono text-zinc-500">
+              <div className="px-4 py-2.5 bg-zinc-950 border-t border-zinc-800 flex items-center justify-between text-xs font-mono text-zinc-400">
                 <span className="truncate">GET /api/v1/public/info</span>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <span className="text-zinc-400">
@@ -336,24 +328,5 @@ export default function Hero() {
         </motion.div>
       </div>
     </section>
-  );
-}
-
-/* Simple JSON syntax highlighter — no dependencies */
-function JsonHighlight({ json }: { json: string }) {
-  const lines = json.split("\n");
-  return (
-    <>
-      {lines.map((line, i) => {
-        const highlighted = line
-          .replace(/"([^"]+)"(?=\s*:)/g, '<span class="text-[#ff6b52]">"$1"</span>')
-          .replace(/:\s*"([^"]*)"/g, ': <span class="text-emerald-300">"$1"</span>')
-          .replace(/:\s*(\d+)/g, ': <span class="text-amber-300">$1</span>')
-          .replace(/:\s*(true|false)/g, ': <span class="text-purple-400">$1</span>');
-        return (
-          <div key={i} dangerouslySetInnerHTML={{ __html: highlighted }} />
-        );
-      })}
-    </>
   );
 }

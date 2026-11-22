@@ -23,6 +23,7 @@ Portfolio v3/audit-*.png
 
 # Logs, caches, test output
 *.log
+.test-dist/
 .cache/
 .turbo/
 .eslintcache

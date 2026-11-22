@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:json": "tsc lib/json-highlight.ts components/JsonHighlight.tsx tests/json-highlight.test.ts --outDir .test-dist --module commonjs --moduleResolution node --target es2022 --jsx react-jsx --esModuleInterop --skipLibCheck && node --test .test-dist/tests/json-highlight.test.js"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",

@@ -7,7 +7,6 @@ import {
   GithubLogo,
   LinkedinLogo,
   Code,
-  Phone,
   MapPin,
   CheckCircle,
   WarningCircle,
@@ -29,7 +28,6 @@ export default function Contact() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [copiedPhone, setCopiedPhone] = useState(false);
 
   const validateForm = () => {
     const errors: Record<string, string> = {};
@@ -104,15 +102,10 @@ export default function Contact() {
     }
   };
 
-  const copyToClipboard = (text: string, type: "email" | "phone") => {
-    navigator.clipboard.writeText(text);
-    if (type === "email") {
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
-    } else {
-      setCopiedPhone(true);
-      setTimeout(() => setCopiedPhone(false), 2000);
-    }
+  const copyEmail = () => {
+    void navigator.clipboard.writeText("hello.prashantbairagi@gmail.com");
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2000);
   };
 
   const mailtoUrl = `mailto:hello.prashantbairagi@gmail.com?subject=${encodeURIComponent(
@@ -159,8 +152,8 @@ export default function Contact() {
                     <span className="text-zinc-200">hello.prashantbairagi@gmail.com</span>
                   </div>
                   <button
-                    onClick={() => copyToClipboard("hello.prashantbairagi@gmail.com", "email")}
-                    className="p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition-colors"
+                    onClick={copyEmail}
+                    className="inline-flex items-center justify-center min-w-11 min-h-11 p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition-colors"
                     title="Copy Email"
                     aria-label="Copy Email"
                   >
@@ -170,25 +163,10 @@ export default function Contact() {
 
                 <div className="flex items-center justify-between p-3.5 rounded-xl border border-zinc-800 bg-zinc-950/80 text-zinc-300">
                   <div className="flex items-center gap-3">
-                    <Phone size={18} className="text-[#ff6b52]" />
-                    <span className="text-zinc-200">+91-9981100383</span>
-                  </div>
-                  <button
-                    onClick={() => copyToClipboard("+919981100383", "phone")}
-                    className="p-1.5 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition-colors"
-                    title="Copy Phone"
-                    aria-label="Copy Phone"
-                  >
-                    {copiedPhone ? <Check size={14} className="text-zinc-200" /> : <Copy size={14} />}
-                  </button>
-                </div>
-
-                <div className="flex items-center justify-between p-3.5 rounded-xl border border-zinc-800 bg-zinc-950/80 text-zinc-300">
-                  <div className="flex items-center gap-3">
                     <MapPin size={18} className="text-[#ff6b52]" />
                     <span className="text-zinc-200">Jabalpur, Madhya Pradesh, India</span>
                   </div>
-                  <span className="text-[10px] text-zinc-500 font-mono">IST (UTC+5:30)</span>
+                  <span className="text-xs text-zinc-400 font-mono">IST (UTC+5:30)</span>
                 </div>
               </div>
             </div>
@@ -200,7 +178,7 @@ export default function Contact() {
                   href="https://github.com/PrashantOmBairagi"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors"
+                  className="inline-flex items-center justify-center min-w-11 min-h-11 p-2.5 rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors"
                   aria-label="GitHub"
                 >
                   <GithubLogo size={18} />
@@ -209,7 +187,7 @@ export default function Contact() {
                   href="https://www.linkedin.com/in/prashant-bairagi-kmlpr/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors"
+                  className="inline-flex items-center justify-center min-w-11 min-h-11 p-2.5 rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors"
                   aria-label="LinkedIn"
                 >
                   <LinkedinLogo size={18} />
@@ -218,29 +196,21 @@ export default function Contact() {
                   href="https://leetcode.com/u/prashantbairagi2018/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors"
+                  className="inline-flex items-center justify-center min-w-11 min-h-11 p-2.5 rounded-lg border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-white hover:border-zinc-700 transition-colors"
                   aria-label="LeetCode"
                 >
                   <Code size={18} />
                 </a>
               </div>
 
-              <button
-                onClick={(e) => {
-                  e.preventDefault();
-                  window.open("/assets/resume.pdf", "_blank");
-                  const link = document.createElement("a");
-                  link.href = "/assets/resume.pdf";
-                  link.download = "Prashant_Bairagi_Resume.pdf";
-                  document.body.appendChild(link);
-                  link.click();
-                  document.body.removeChild(link);
-                }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-zinc-700 bg-zinc-950 text-zinc-200 font-mono text-xs font-semibold hover:border-[#ff6b52] hover:text-white transition-all duration-200 active:scale-[0.98]"
+              <a
+                href="/assets/resume.pdf"
+                download="Prashant_Bairagi_Resume.pdf"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-xl border border-zinc-700 bg-zinc-950 text-zinc-200 font-mono text-xs font-semibold hover:border-[#ff6b52] hover:text-white transition-all duration-200 active:scale-[0.98]"
               >
                 <DownloadSimple size={15} className="text-[#ff6b52]" weight="bold" />
                 <span>Download Resume</span>
-              </button>
+              </a>
             </div>
           </div>
 
@@ -256,7 +226,11 @@ export default function Contact() {
               </div>
 
               {status === "success" ? (
-                <div className="py-10 px-6 rounded-xl border border-zinc-700 bg-zinc-950 text-center space-y-4">
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="py-10 px-6 rounded-xl border border-zinc-700 bg-zinc-950 text-center space-y-4"
+                >
                   <div className="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-700 text-[#ff6b52] flex items-center justify-center mx-auto">
                     <CheckCircle size={28} weight="bold" />
                   </div>
@@ -266,13 +240,16 @@ export default function Contact() {
                   </p>
                   <button
                     onClick={() => setStatus("idle")}
-                    className="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors"
+                    className="inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-700 text-xs font-mono text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors"
                   >
                     Send another
                   </button>
                 </div>
               ) : status === "error" ? (
-                <div className="py-8 px-6 rounded-xl border border-zinc-700 bg-zinc-950 text-center space-y-4">
+                <div
+                  role="alert"
+                  className="py-8 px-6 rounded-xl border border-zinc-700 bg-zinc-950 text-center space-y-4"
+                >
                   <div className="w-12 h-12 rounded-full bg-zinc-900 border border-zinc-700 text-[#ff6b52] flex items-center justify-center mx-auto">
                     <WarningCircle size={28} weight="bold" />
                   </div>
@@ -283,39 +260,47 @@ export default function Contact() {
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
                     <a
                       href={mailtoUrl}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#ff6b52] text-zinc-950 font-mono text-xs font-bold hover:bg-[#ff816b] transition-colors"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-lg bg-[#ff6b52] text-zinc-950 font-mono text-xs font-bold hover:bg-[#ff816b] transition-colors"
                     >
                       <Envelope size={16} weight="bold" />
                       <span>Open email client</span>
                     </a>
                     <button
                       onClick={() => setStatus("idle")}
-                      className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-mono text-zinc-300 hover:text-white transition-colors"
+                      className="w-full sm:w-auto inline-flex items-center justify-center min-h-11 px-4 py-2.5 rounded-lg border border-zinc-700 bg-zinc-900 text-xs font-mono text-zinc-300 hover:text-white transition-colors"
                     >
                       Back to form
                     </button>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                <form onSubmit={handleSubmit} className="space-y-4" noValidate aria-busy={status === "loading"}>
+                  <div className="sr-only" role="status" aria-live="polite">
+                    {status === "loading" ? "Sending your message" : ""}
+                  </div>
                   <div>
-                    <label className="block text-xs font-mono text-zinc-400 mb-1.5">
+                    <label htmlFor="contact-name" className="block text-xs font-mono text-zinc-400 mb-1.5">
                       Name
                     </label>
                     <input
+                      id="contact-name"
+                      name="name"
                       type="text"
+                      autoComplete="name"
                       required
                       value={formData.name}
                       onChange={(e) => handleInputChange("name", e.target.value)}
                       placeholder="Your name"
-                      className={`w-full px-4 py-2.5 rounded-lg border bg-zinc-950 text-zinc-100 text-xs sm:text-sm focus:ring-1 outline-none transition-colors ${
+                      aria-invalid={!!fieldErrors.name}
+                      aria-describedby={fieldErrors.name ? "contact-name-error" : undefined}
+                      className={`w-full min-h-11 px-4 py-2.5 rounded-lg border bg-zinc-950 text-zinc-100 text-xs sm:text-sm focus:ring-1 outline-none transition-colors ${
                         fieldErrors.name
                           ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                           : "border-zinc-800 focus:border-[#ff6b52] focus:ring-[#ff6b52]"
                       }`}
                     />
                     {fieldErrors.name && (
-                      <p className="text-[11px] font-mono text-red-400 mt-1 flex items-center gap-1">
+                      <p id="contact-name-error" role="alert" className="text-xs font-mono text-red-400 mt-1 flex items-center gap-1">
                         <WarningCircle size={12} />
                         <span>{fieldErrors.name}</span>
                       </p>
@@ -324,23 +309,29 @@ export default function Contact() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-mono text-zinc-400 mb-1.5">
+                      <label htmlFor="contact-email" className="block text-xs font-mono text-zinc-400 mb-1.5">
                         Email
                       </label>
                       <input
+                        id="contact-email"
+                        name="email"
                         type="email"
+                        autoComplete="email"
+                        inputMode="email"
                         required
                         value={formData.email}
                         onChange={(e) => handleInputChange("email", e.target.value)}
                         placeholder="you@email.com"
-                        className={`w-full px-4 py-2.5 rounded-lg border bg-zinc-950 text-zinc-100 text-xs sm:text-sm focus:ring-1 outline-none transition-colors ${
+                        aria-invalid={!!fieldErrors.email}
+                        aria-describedby={fieldErrors.email ? "contact-email-error" : undefined}
+                        className={`w-full min-h-11 px-4 py-2.5 rounded-lg border bg-zinc-950 text-zinc-100 text-xs sm:text-sm focus:ring-1 outline-none transition-colors ${
                           fieldErrors.email
                             ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                             : "border-zinc-800 focus:border-[#ff6b52] focus:ring-[#ff6b52]"
                         }`}
                       />
                       {fieldErrors.email && (
-                        <p className="text-[11px] font-mono text-red-400 mt-1 flex items-center gap-1">
+                        <p id="contact-email-error" role="alert" className="text-xs font-mono text-red-400 mt-1 flex items-center gap-1">
                           <WarningCircle size={12} />
                           <span>{fieldErrors.email}</span>
                         </p>
@@ -348,22 +339,28 @@ export default function Contact() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-mono text-zinc-400 mb-1.5">
+                      <label htmlFor="contact-phone" className="block text-xs font-mono text-zinc-400 mb-1.5">
                         Phone (optional)
                       </label>
                       <input
+                        id="contact-phone"
+                        name="phone"
                         type="tel"
+                        autoComplete="tel"
+                        inputMode="tel"
                         value={formData.phone}
                         onChange={(e) => handleInputChange("phone", e.target.value)}
                         placeholder="10-digit number"
-                        className={`w-full px-4 py-2.5 rounded-lg border bg-zinc-950 text-zinc-100 text-xs sm:text-sm focus:ring-1 outline-none transition-colors ${
+                        aria-invalid={!!fieldErrors.phone}
+                        aria-describedby={fieldErrors.phone ? "contact-phone-error" : undefined}
+                        className={`w-full min-h-11 px-4 py-2.5 rounded-lg border bg-zinc-950 text-zinc-100 text-xs sm:text-sm focus:ring-1 outline-none transition-colors ${
                           fieldErrors.phone
                             ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                             : "border-zinc-800 focus:border-[#ff6b52] focus:ring-[#ff6b52]"
                         }`}
                       />
                       {fieldErrors.phone && (
-                        <p className="text-[11px] font-mono text-red-400 mt-1 flex items-center gap-1">
+                        <p id="contact-phone-error" role="alert" className="text-xs font-mono text-red-400 mt-1 flex items-center gap-1">
                           <WarningCircle size={12} />
                           <span>{fieldErrors.phone}</span>
                         </p>
@@ -372,23 +369,27 @@ export default function Contact() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-mono text-zinc-400 mb-1.5">
+                    <label htmlFor="contact-message" className="block text-xs font-mono text-zinc-400 mb-1.5">
                       Message
                     </label>
                     <textarea
+                      id="contact-message"
+                      name="message"
                       required
                       rows={3}
                       value={formData.message}
                       onChange={(e) => handleInputChange("message", e.target.value)}
                       placeholder="What's on your mind?"
-                      className={`w-full px-4 py-2.5 rounded-lg border bg-zinc-950 text-zinc-100 text-xs sm:text-sm focus:ring-1 outline-none transition-colors resize-none ${
+                      aria-invalid={!!fieldErrors.message}
+                      aria-describedby={fieldErrors.message ? "contact-message-error" : undefined}
+                      className={`w-full min-h-11 px-4 py-2.5 rounded-lg border bg-zinc-950 text-zinc-100 text-xs sm:text-sm focus:ring-1 outline-none transition-colors resize-none ${
                         fieldErrors.message
                           ? "border-red-500 focus:border-red-500 focus:ring-red-500"
                           : "border-zinc-800 focus:border-[#ff6b52] focus:ring-[#ff6b52]"
                       }`}
                     />
                     {fieldErrors.message && (
-                      <p className="text-[11px] font-mono text-red-400 mt-1 flex items-center gap-1">
+                      <p id="contact-message-error" role="alert" className="text-xs font-mono text-red-400 mt-1 flex items-center gap-1">
                         <WarningCircle size={12} />
                         <span>{fieldErrors.message}</span>
                       </p>
@@ -398,7 +399,7 @@ export default function Contact() {
                   <button
                     type="submit"
                     disabled={status === "loading"}
-                    className="w-full py-3 rounded-lg bg-[#ff6b52] text-zinc-950 font-bold text-xs sm:text-sm font-mono flex items-center justify-center gap-2 hover:bg-[#ff816b] hover:shadow-[0_0_24px_rgba(255,107,82,0.35)] transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
+                    className="w-full min-h-11 py-3 rounded-lg bg-[#ff6b52] text-zinc-950 font-bold text-xs sm:text-sm font-mono flex items-center justify-center gap-2 hover:bg-[#ff816b] hover:shadow-[0_0_24px_rgba(255,107,82,0.35)] transition-all duration-200 active:scale-[0.98] disabled:opacity-50"
                   >
                     {status === "loading" ? (
                       <div className="flex items-center gap-2 font-mono">

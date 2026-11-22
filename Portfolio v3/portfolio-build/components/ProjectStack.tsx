@@ -245,8 +245,8 @@ export default function ProjectStack() {
             return (
               <motion.div
                 key={project.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ y: 30 }}
+                whileInView={{ y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
                 className="relative rounded-2xl border border-zinc-800/90 bg-zinc-900/90 p-6 sm:p-8 lg:p-10 transition-all duration-300 hover:border-zinc-700 shadow-xl overflow-hidden"
@@ -268,13 +268,13 @@ export default function ProjectStack() {
                     <div>
                       {/* Badge & Number */}
                       <div className="flex flex-wrap items-center gap-3 mb-4">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-[11px] font-medium border border-zinc-800 bg-zinc-950/80 text-zinc-300">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-medium border border-zinc-800 bg-zinc-950/80 text-zinc-300">
                           {project.live && (
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
                           )}
                           {project.badge}
                         </span>
-                        <span className="font-mono text-xs text-zinc-500">
+                        <span className="font-mono text-xs text-zinc-400">
                           0{idx + 1}
                         </span>
                       </div>
@@ -325,7 +325,7 @@ export default function ProjectStack() {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl border border-zinc-800/70 bg-zinc-950/60 mb-6">
                         {project.metrics.map((m) => (
                           <div key={m.label} className="flex flex-col">
-                            <span className="text-[11px] font-mono text-zinc-500 uppercase">
+                            <span className="text-xs font-mono text-zinc-400 uppercase">
                               {m.label}
                             </span>
                             <span className="text-sm font-bold text-zinc-200 mt-0.5">
@@ -356,7 +356,7 @@ export default function ProjectStack() {
                             href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold font-mono transition-all duration-200 bg-zinc-900 border border-zinc-700 text-zinc-200 hover:border-[#ff6b52] hover:text-white hover:bg-zinc-800 active:scale-[0.97]"
+                            className="inline-flex items-center gap-2 min-h-11 px-4 py-2 rounded-lg text-xs font-semibold font-mono transition-all duration-200 bg-zinc-900 border border-zinc-700 text-zinc-200 hover:border-[#ff6b52] hover:text-white hover:bg-zinc-800 active:scale-[0.97]"
                           >
                             {link.icon === "github" && <GithubLogo size={14} />}
                             {link.icon === "docs" && (
@@ -374,7 +374,7 @@ export default function ProjectStack() {
 
                         <button
                           onClick={() => toggleExpand(project.id)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-medium border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200 hover:border-zinc-600 transition-colors"
+                          className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-lg text-xs font-mono font-medium border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200 hover:border-zinc-600 transition-colors"
                           aria-expanded={isExpanded}
                         >
                           <span>{isExpanded ? "Less" : "Details"}</span>
@@ -396,14 +396,14 @@ export default function ProjectStack() {
                         {project.architecture.map((node, i) => (
                           <div key={node} className="flex items-center gap-3">
                             <div className="flex flex-col items-center">
-                              <span className="w-5 h-5 rounded flex items-center justify-center bg-zinc-900 border border-zinc-700 text-[10px] text-zinc-400">
+                              <span className="w-5 h-5 rounded flex items-center justify-center bg-zinc-900 border border-zinc-700 text-xs text-zinc-400">
                                 {i + 1}
                               </span>
                               {i < project.architecture.length - 1 && (
                                 <div className="w-px h-2.5 bg-zinc-800 my-0.5" />
                               )}
                             </div>
-                            <span className="text-zinc-300 text-[11px] leading-tight">
+                            <span className="text-zinc-300 text-xs leading-tight">
                               {node}
                             </span>
                           </div>
@@ -411,7 +411,7 @@ export default function ProjectStack() {
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-zinc-800/60 text-[11px] font-mono text-zinc-500">
+                    <div className="mt-6 pt-4 border-t border-zinc-800/60 text-xs font-mono text-zinc-400">
                       {project.callout}
                     </div>
                   </div>

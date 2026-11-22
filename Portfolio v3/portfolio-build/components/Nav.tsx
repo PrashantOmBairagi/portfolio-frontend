@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "motion/react";
 import { List, X, DownloadSimple } from "@phosphor-icons/react";
 
@@ -15,6 +15,7 @@ const NAV_LINKS = [
 export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const { scrollY, scrollYProgress } = useScroll();
   const bgOpacity = useTransform(scrollY, [0, 80], [0, 1]);
@@ -39,16 +40,19 @@ export default function Nav() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleResumeClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    window.open("/assets/resume.pdf", "_blank");
-    const link = document.createElement("a");
-    link.href = "/assets/resume.pdf";
-    link.download = "Prashant_Bairagi_Resume.pdf";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [menuOpen]);
 
   const handleLinkClick = () => setMenuOpen(false);
 
@@ -71,7 +75,7 @@ export default function Nav() {
         {/* Brand Name */}
         <a
           href="#"
-          className="flex items-center gap-2 group focus-visible:outline-none"
+          className="flex items-center gap-2 min-h-11 group focus-visible:outline-none"
           aria-label="Prashant Bairagi -- Home"
         >
           <span className="font-mono text-[16px] sm:text-[18px] font-extrabold tracking-[0.18em] text-zinc-100 uppercase transition-colors group-hover:text-white">
@@ -87,7 +91,7 @@ export default function Nav() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className={`transition-colors duration-150 relative py-1 ${
+                  className={`inline-flex items-center min-h-11 px-1 transition-colors duration-150 relative py-1 ${
                     isActive ? "text-[#ff6b52] font-semibold" : "hover:text-zinc-100"
                   }`}
                 >
@@ -103,19 +107,22 @@ export default function Nav() {
 
         {/* Action CTA & Mobile Toggle */}
         <div className="flex items-center gap-3">
-          <button
-            onClick={handleResumeClick}
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-900/90 px-4 py-1.5 font-mono text-[16px] font-medium text-zinc-200 transition-all duration-200 hover:border-[#ff6b52] hover:text-white hover:bg-zinc-800 active:scale-[0.97]"
+          <a
+            href="/assets/resume.pdf"
+            download="Prashant_Bairagi_Resume.pdf"
+            className="hidden sm:inline-flex items-center gap-1.5 min-h-11 rounded-full border border-zinc-700 bg-zinc-900/90 px-4 py-1.5 font-mono text-[16px] font-medium text-zinc-200 transition-all duration-200 hover:border-[#ff6b52] hover:text-white hover:bg-zinc-800 active:scale-[0.97]"
           >
             <DownloadSimple size={14} className="text-[#ff6b52]" weight="bold" />
             <span>Resume</span>
-          </button>
+          </a>
 
           <button
-            className="md:hidden p-2 text-zinc-400 hover:text-white active:scale-[0.97]"
+            ref={menuButtonRef}
+            className="md:hidden inline-flex items-center justify-center min-w-11 min-h-11 p-2 text-zinc-400 hover:text-white active:scale-[0.97]"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
           >
             {menuOpen ? <X size={20} weight="bold" /> : <List size={20} weight="bold" />}
           </button>
@@ -124,20 +131,22 @@ export default function Nav() {
 
       {/* -- Mobile Drawer -- */}
       <motion.div
+        id="mobile-navigation"
         initial={false}
         animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
         transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        className={`fixed inset-x-0 top-[60px] z-40 border-b border-zinc-800 bg-zinc-950 px-6 py-6 md:hidden ${
+        className={`fixed inset-x-0 top-[76px] z-40 border-b border-zinc-800 bg-zinc-950 px-6 py-6 md:hidden ${
           menuOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
         aria-hidden={!menuOpen}
+        inert={!menuOpen}
       >
         <ul className="flex flex-col gap-5 font-mono text-[18px]" role="list">
           {NAV_LINKS.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
-                className={`transition-colors ${
+                className={`inline-flex w-full items-center min-h-11 transition-colors ${
                   activeSection === link.id ? "text-[#ff6b52] font-semibold" : "text-zinc-400 hover:text-zinc-100"
                 }`}
                 onClick={handleLinkClick}
@@ -147,16 +156,15 @@ export default function Nav() {
             </li>
           ))}
           <li className="pt-2 border-t border-zinc-800">
-            <button
-              onClick={(e) => {
-                handleResumeClick(e);
-                handleLinkClick();
-              }}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#ff6b52] px-5 py-2.5 text-[16px] font-mono text-[#ff6b52]"
+            <a
+              href="/assets/resume.pdf"
+              download="Prashant_Bairagi_Resume.pdf"
+              onClick={handleLinkClick}
+              className="w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-full border border-[#ff6b52] px-5 py-2.5 text-[16px] font-mono text-[#ff6b52]"
             >
               <DownloadSimple size={15} weight="bold" />
-              <span>Download & Open Resume</span>
-            </button>
+              <span>Download Resume</span>
+            </a>
           </li>
         </ul>
       </motion.div>
