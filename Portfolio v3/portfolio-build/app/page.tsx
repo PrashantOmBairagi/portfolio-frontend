@@ -10,10 +10,14 @@ import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
-    <main className="min-h-[100dvh] bg-zinc-950 text-zinc-100 relative">
-      <div className="depth-grid" aria-hidden="true" />
-      <div className="film-grain" aria-hidden="true" />
-      <div className="relative z-10">
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-flag focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-medium focus:text-flag-ink"
+      >
+        Skip to content
+      </a>
+      <main id="main" className="relative min-h-[100dvh] bg-canvas text-fg">
         <Nav />
         <Hero />
         <TechStrip />
@@ -23,7 +27,7 @@ export default function Home() {
         <Certifications />
         <Contact />
         <Footer />
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

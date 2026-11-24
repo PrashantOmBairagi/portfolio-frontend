@@ -13,52 +13,85 @@ export default async function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          padding: "0 72px",
-          backgroundColor: "#09090b",
+          justifyContent: "space-between",
+          padding: "72px",
+          backgroundColor: "#08090B",
+          color: "#F5F3EF",
         }}
       >
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 24,
-            marginBottom: 24,
+            justifyContent: "space-between",
+            borderBottom: "1px solid #2C2D33",
+            paddingBottom: 28,
           }}
         >
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div style={{ width: 10, height: 10, backgroundColor: "#EFC900" }} />
+            <div
+              style={{
+                fontSize: 22,
+                letterSpacing: "0.18em",
+                color: "#A7A49B",
+                fontFamily: "monospace",
+              }}
+            >
+              JAVA / BACKEND
+            </div>
+          </div>
           <div
             style={{
-              width: 14,
-              height: 14,
-              borderRadius: 999,
-              backgroundColor: "#22c55e",
+              fontSize: 22,
+              letterSpacing: "0.18em",
+              color: "#A7A49B",
+              fontFamily: "monospace",
             }}
-          />
-          <div style={{ fontSize: 28, color: "#71717a", fontFamily: "monospace" }}>
-            JAVA BACKEND ENGINEER
+          >
+            JABALPUR, IN
           </div>
         </div>
-        <div
-          style={{
-            fontSize: 72,
-            fontWeight: 800,
-            color: "#fafafa",
-            lineHeight: 1.1,
-            letterSpacing: "-0.02em",
-          }}
-        >
-          Prashant Bairagi
+
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <div
+            style={{
+              fontSize: 104,
+              color: "#F5F3EF",
+              fontFamily: "Georgia, serif",
+              lineHeight: 0.98,
+              letterSpacing: "-0.03em",
+            }}
+          >
+            Prashant Bairagi
+          </div>
+          <div
+            style={{
+              marginTop: 26,
+              fontSize: 30,
+              color: "#A7A49B",
+              lineHeight: 1.5,
+              maxWidth: 900,
+            }}
+          >
+            Backends that don&apos;t go down on a Friday night.
+          </div>
         </div>
+
         <div
           style={{
-            marginTop: 20,
-            fontSize: 30,
-            color: "#a1a1aa",
-            lineHeight: 1.5,
-            maxWidth: 900,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderTop: "1px solid #2C2D33",
+            paddingTop: 28,
+            fontFamily: "monospace",
+            fontSize: 22,
+            color: "#5F5E58",
           }}
         >
-          Spring Boot · Stateless JWT · Docker · AWS EC2
+          <div>SPRING BOOT · STATELESS JWT · DOCKER · AWS EC2</div>
+          <div style={{ color: "#EFC900" }}>prashantbairagi.tech</div>
         </div>
       </div>
     ),

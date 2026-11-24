@@ -3,17 +3,17 @@
 import { motion } from "motion/react";
 import {
   ArrowUpRight,
-  GithubLogo,
-  ShieldCheck,
-  Cloud,
-  DownloadSimple,
   BookOpen,
   CaretDown,
   CaretUp,
   CheckCircle,
-  WarningCircle,
+  Cloud,
+  DownloadSimple,
+  GithubLogo,
   ListBullets,
   RocketLaunch,
+  ShieldCheck,
+  WarningCircle,
 } from "@phosphor-icons/react";
 import { useState } from "react";
 
@@ -40,7 +40,7 @@ interface Project {
   deployment: string;
   futureRoadmap: string[];
   techStack: string[];
-  links: { label: string; href: string; icon: "demo" | "github" | "apk" | "docs" }[];
+  links: { label: string; href: string; icon: "demo" | "github" | "docs" }[];
   callout: string;
 }
 
@@ -52,7 +52,7 @@ const PROJECTS: Project[] = [
     live: true,
     tagline: "Finance & Expense Engine",
     description:
-      "A Spring Boot backend that powers a live Android finance app. 40+ active users, multi-tenant data isolation, month-wise budgets, Docker container on AWS EC2 behind Nginx. Deployed on AWS EC2, handles expense tracking and settlement calculations with JWT auth and PostgreSQL.",
+      "A Spring Boot backend that powers a live Android finance app with 40+ active users, multi-tenant data isolation, month-wise budgets, JWT auth, and PostgreSQL. Runs in Docker on AWS EC2 behind Nginx.",
     image: "/assets/kharcha_pani_logo.jpg",
     imageAlt: "Kharcha Pani Production Logo",
     metrics: [
@@ -62,7 +62,7 @@ const PROJECTS: Project[] = [
       { label: "Hosting", value: "AWS EC2", provenance: "ap-south-1 · Dockerized" },
     ],
     problem:
-      "Most finance trackers are just frontend wrappers around third-party APIs. I wanted to build the entire backend myself — auth, database, validation, deployment — and deploy it end-to-end to production.",
+      "Most finance trackers are just frontend wrappers around third-party APIs. I wanted to own the whole backend: auth, database, validation, deployment.",
     solution:
       "Built a clean Controller → Service → Repository stack with Spring Security JWT filters, strict DTO validation, and global exception handling. Everything containerized with Docker.",
     keyFeatures: [
@@ -213,10 +213,32 @@ const PROJECTS: Project[] = [
   },
 ];
 
+const APK_URL =
+  "https://github.com/PrashantOmBairagi/kharcha-pani/releases/latest/download/Kharcha_Pani_v2.6.0_by_Prashant_Bairagi.apk";
+
+function splitHop(hop: string): { label: string; protocol: string } {
+  const open = hop.lastIndexOf(" (");
+  if (open === -1) return { label: hop, protocol: "" };
+  return { label: hop.slice(0, open), protocol: hop.slice(open + 1) };
+}
+
+function DetailsHeading({
+  icon: Icon,
+  children,
+}: {
+  icon: typeof WarningCircle;
+  children: React.ReactNode;
+}) {
+  return (
+    <h4 className="label flex items-center gap-2 text-fg">
+      <Icon size={13} className="shrink-0 text-muted" aria-hidden="true" />
+      {children}
+    </h4>
+  );
+}
+
 export default function ProjectStack() {
-  const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({
-    "kharcha-pani": false,
-  });
+  const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
 
   const toggleExpand = (id: string) => {
     setExpandedProjects((prev) => ({
@@ -226,279 +248,290 @@ export default function ProjectStack() {
   };
 
   return (
-    <section id="projects" className="relative py-28 px-6 overflow-hidden">
-      <div className="relative mx-auto max-w-7xl">
-        {/* Section Header — conversational */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 pb-6 border-b border-zinc-800">
+    <section id="projects" className="surface-canvas relative py-24 sm:py-32">
+      <div className="shell">
+        <header className="flex flex-col gap-6 pb-8 md:flex-row md:items-end md:justify-between md:gap-12">
           <div>
-            <span className="font-mono text-xs text-[#ff6b52] tracking-widest uppercase mb-2 block">
-              Things I&apos;ve Built &amp; Shipped
-            </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-zinc-100">
-              Actual work, running in production
+            <p className="label">SELECTED WORK / 2026</p>
+            <h2 className="mt-3 max-w-[18ch] font-serif text-[2.25rem] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[2.9rem] lg:text-[3.2rem]">
+              Actual work, <em className="italic">running in production.</em>
             </h2>
           </div>
-          <p className="mt-4 md:mt-0 text-sm text-zinc-400 font-mono max-w-[40ch]">
-            Not tutorials. Not todo apps. Real systems with real users.
+          <p className="max-w-[38ch] font-sans text-[13px] leading-relaxed text-muted md:text-right">
+            Not tutorials. Not todo apps.{" "}
+            <span className="text-fg">Real systems with real users.</span>
           </p>
-        </div>
+        </header>
 
-        {/* Project Cards */}
-        <div className="space-y-12">
+        <div>
           {PROJECTS.map((project, idx) => {
             const isExpanded = !!expandedProjects[project.id];
+            const detailsId = `project-${project.id}-details`;
+            const titleId = `project-${project.id}-title`;
 
             return (
-              <motion.div
+              <motion.article
                 key={project.id}
-                initial={{ y: 30 }}
+                initial={{ y: 16 }}
                 whileInView={{ y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-                className="relative rounded-2xl border border-zinc-800/90 bg-zinc-900/90 p-6 sm:p-8 lg:p-10 transition-all duration-300 hover:border-zinc-700 shadow-xl overflow-hidden"
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="border-t border-line py-12 lg:py-16"
+                aria-labelledby={titleId}
               >
-                {/* Subtle top accent line */}
-                <div
-                  className="absolute top-0 left-0 right-0 h-[2px] opacity-70"
-                  style={{
-                    background:
-                      idx === 0
-                        ? "linear-gradient(90deg, #ff6b52, #ff816b, transparent)"
-                        : "linear-gradient(90deg, #3f3f46, transparent)",
-                  }}
-                />
-
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                  {/* Left: Details */}
-                  <div className="lg:col-span-8 flex flex-col justify-between h-full">
-                    <div>
-                      {/* Badge & Number */}
-                      <div className="flex flex-wrap items-center gap-3 mb-4">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md font-mono text-xs font-medium border border-zinc-800 bg-zinc-950/80 text-zinc-300">
-                          {project.live && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
-                          )}
+                <div className="grid grid-cols-1 gap-x-10 gap-y-9 lg:grid-cols-12 lg:gap-x-12">
+                  <div className="lg:col-span-8">
+                    {/* Case meta */}
+                    <div className="flex items-center gap-4">
+                      <span className="tabular font-mono text-[11px] leading-none text-muted">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase leading-none tracking-[0.14em]">
+                        {project.live ? (
+                          <span className="tick" aria-hidden="true" />
+                        ) : (
+                          <span
+                            className="inline-block h-[7px] w-[7px] border border-line-strong"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className={project.live ? "text-fg" : "text-muted"}>
                           {project.badge}
                         </span>
-                        <span className="font-mono text-xs text-zinc-400">
-                          0{idx + 1}
-                        </span>
+                      </span>
+                      <span className="h-px flex-1 bg-line" aria-hidden="true" />
+                    </div>
+
+                    {/* Evidence plate + title */}
+                    <div className="mt-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+                      <div className="h-24 w-36 shrink-0 overflow-hidden rounded-[2px] border border-line bg-panel sm:h-[104px] sm:w-40">
+                        <img
+                          src={project.image}
+                          alt={project.imageAlt}
+                          width={project.id === "central-locking" ? 1637 : 1024}
+                          height={project.id === "central-locking" ? 1252 : 1024}
+                          loading="lazy"
+                          className={`h-full w-full object-cover object-center grayscale ${
+                            project.id === "kharcha-pani" ? "scale-[1.35]" : ""
+                          }`}
+                        />
                       </div>
+                      <div className="min-w-0">
+                        <h3
+                          id={titleId}
+                          className="font-serif text-[2rem] leading-[1.04] tracking-[-0.02em] text-fg sm:text-[2.25rem]"
+                        >
+                          {project.title}
+                        </h3>
+                        <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-muted">
+                          {project.tagline}
+                        </p>
+                      </div>
+                    </div>
 
-                      <div className="flex flex-col sm:flex-row sm:items-center gap-6 mb-4">
-                        {/* Project Image */}
-                        <div className="relative w-28 h-20 sm:w-36 sm:h-24 rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950 flex-shrink-0">
-                          <img
-                            src={project.image}
-                            alt={project.imageAlt}
-                            className={`w-full h-full object-cover object-center ${
-                              project.id === "kharcha-pani" ? "scale-[1.35]" : ""
-                            } opacity-95 hover:opacity-100 transition-all duration-300`}
-                            loading="lazy"
-                          />
-                        </div>
+                    <p className="mt-6 max-w-[70ch] text-[14.5px] leading-relaxed text-muted">
+                      {project.description}
+                    </p>
 
-                        {/* Title + Download row */}
-                        <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                          <div>
-                            <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-50">
-                              {project.title}
-                            </h3>
-                            <p className="text-sm font-medium text-[#ff6b52] mt-1">
-                              {project.tagline}
-                            </p>
-                          </div>
-
-                          {project.id === "kharcha-pani" && (
-                            <a
-                              href="https://github.com/PrashantOmBairagi/kharcha-pani/releases/latest/download/Kharcha_Pani_v2.6.0_by_Prashant_Bairagi.apk"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center gap-2 shrink-0 self-start sm:self-center max-w-full whitespace-nowrap px-[18px] py-[9px] rounded-lg text-lg font-semibold font-mono text-white bg-[#FF6B35] shadow-lg shadow-[#FF6B35]/20 transition-all duration-200 hover:bg-[#ff7d4a] hover:shadow-[#FF6B35]/30 active:scale-[0.97]"
-                            >
-                              <span>Download App</span>
-                              <DownloadSimple size={18} weight="bold" />
-                            </a>
+                    {/* Metrics ledger */}
+                    <dl className="mt-7 grid grid-cols-2 border-l border-t border-line lg:grid-cols-4">
+                      {project.metrics.map((metric) => (
+                        <div
+                          key={metric.label}
+                          className="border-b border-r border-line px-3.5 py-4 sm:px-4"
+                        >
+                          <dt className="label">{metric.label}</dt>
+                          <dd className="tabular mt-1.5 font-mono text-[18px] leading-tight text-fg sm:text-[19px]">
+                            {metric.value}
+                          </dd>
+                          {metric.provenance && (
+                            <dd className="mt-1.5 font-mono text-[10px] leading-snug text-muted">
+                              {metric.provenance}
+                            </dd>
                           )}
                         </div>
-                      </div>
+                      ))}
+                    </dl>
 
-                      <p className="text-zinc-400 text-sm leading-relaxed mb-6">
-                        {project.description}
+                    {/* Tech stack: one mono line, no pills */}
+                    <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="label text-fg">Stack</span>
+                      <p className="font-mono text-[10.5px] leading-relaxed text-muted">
+                        {project.techStack.join(" / ")}
                       </p>
-
-                      {/* Metrics */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-xl border border-zinc-800/70 bg-zinc-950/60 mb-6">
-                        {project.metrics.map((m) => (
-                          <div key={m.label} className="flex flex-col">
-                            <span className="text-xs font-mono text-zinc-400 uppercase">
-                              {m.label}
-                            </span>
-                            <span className="text-sm font-bold text-zinc-200 mt-0.5">
-                              {m.value}
-                            </span>
-                            {m.provenance && (
-                              <span className="text-[11px] font-mono text-zinc-400 mt-1 leading-tight">
-                                {m.provenance}
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
                     </div>
 
-                    {/* Tech stack & links */}
-                    <div>
-                      <div className="flex flex-wrap gap-1.5 mb-6">
-                        {project.techStack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2.5 py-1 rounded-md text-xs font-mono bg-zinc-950 border border-zinc-800 text-zinc-400"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-3">
-                        {project.links.map((link) => (
-                          <a
-                            key={link.label}
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 min-h-11 px-4 py-2 rounded-lg text-xs font-semibold font-mono transition-all duration-200 bg-zinc-900 border border-zinc-700 text-zinc-200 hover:border-[#ff6b52] hover:text-white hover:bg-zinc-800 active:scale-[0.97]"
-                          >
-                            {link.icon === "github" && <GithubLogo size={14} />}
-                            {link.icon === "docs" && (
-                              <BookOpen size={14} className="text-[#ff6b52]" />
-                            )}
-                            {link.icon === "apk" && (
-                              <DownloadSimple size={14} className="text-emerald-400" />
-                            )}
-                            {link.icon === "demo" && (
-                              <ArrowUpRight size={14} className="text-cyan-400" />
-                            )}
-                            <span>{link.label}</span>
-                          </a>
-                        ))}
-
-                        <button
-                          onClick={() => toggleExpand(project.id)}
-                          className="inline-flex items-center gap-1.5 min-h-11 px-4 py-2 rounded-lg text-xs font-mono font-medium border border-zinc-800 bg-zinc-950 text-zinc-400 hover:text-zinc-200 hover:border-zinc-600 transition-colors"
-                          aria-expanded={isExpanded}
+                    {/* Actions */}
+                    <div className="mt-7 flex flex-wrap items-center gap-2.5">
+                      {project.id === "kharcha-pani" && (
+                        <a
+                          href={APK_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[2px] bg-flag px-4 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-flag-ink transition-colors duration-150 hover:bg-flag/85"
                         >
-                          <span>{isExpanded ? "Less" : "Details"}</span>
-                          {isExpanded ? <CaretUp size={14} /> : <CaretDown size={14} />}
-                        </button>
-                      </div>
+                          <DownloadSimple size={14} weight="bold" aria-hidden="true" />
+                          <span>Download APK</span>
+                        </a>
+                      )}
+
+                      {project.links.map((link) => (
+                        <a
+                          key={link.label}
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-line px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted transition-colors duration-150 hover:border-flag hover:text-fg"
+                        >
+                          {link.icon === "github" && (
+                            <GithubLogo size={14} aria-hidden="true" />
+                          )}
+                          {link.icon === "docs" && (
+                            <BookOpen size={14} aria-hidden="true" />
+                          )}
+                          {link.icon === "demo" && (
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          )}
+                          <span>{link.label}</span>
+                        </a>
+                      ))}
+
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(project.id)}
+                        aria-expanded={isExpanded}
+                        aria-controls={isExpanded ? detailsId : undefined}
+                        aria-label={`${isExpanded ? "Hide" : "Show"} details for ${project.title}`}
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-[2px] border px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors duration-150 hover:border-flag hover:text-fg ${
+                          isExpanded
+                            ? "border-line-strong text-fg"
+                            : "border-line text-muted"
+                        }`}
+                      >
+                        <span>{isExpanded ? "Less" : "Details"}</span>
+                        {isExpanded ? (
+                          <CaretUp size={13} aria-hidden="true" />
+                        ) : (
+                          <CaretDown size={13} aria-hidden="true" />
+                        )}
+                      </button>
                     </div>
                   </div>
 
-                  {/* Right: Architecture Flow */}
-                  <div className="lg:col-span-4 rounded-xl border border-zinc-800/90 bg-zinc-950/80 p-6 flex flex-col justify-between h-full">
-                    <div>
-                      <div className="flex items-center justify-between pb-3 mb-4 border-b border-zinc-800 text-xs font-mono text-zinc-400">
-                        <span>Architecture Flow</span>
-                        <ShieldCheck size={14} className="text-[#ff6b52]" />
+                  {/* Architecture rail */}
+                  <aside className="lg:col-span-4 lg:self-start" aria-label={`${project.title} architecture`}>
+                    <div className="rounded-[6px] border border-line bg-panel p-5 sm:p-6">
+                      <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
+                        <h4 className="label text-fg">Architecture Flow</h4>
+                        <ShieldCheck size={14} className="text-muted" aria-hidden="true" />
                       </div>
 
-                      <div className="space-y-2 font-mono text-xs">
-                        {project.architecture.map((node, i) => (
-                          <div key={node} className="flex items-center gap-3">
-                            <div className="flex flex-col items-center">
-                              <span className="w-5 h-5 rounded flex items-center justify-center bg-zinc-900 border border-zinc-700 text-xs text-zinc-400">
-                                {i + 1}
-                              </span>
-                              {i < project.architecture.length - 1 && (
-                                <div className="w-px h-2.5 bg-zinc-800 my-0.5" />
-                              )}
-                            </div>
-                            <span className="text-zinc-300 text-xs leading-tight">
-                              {node}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                      <ol className="mt-4">
+                        {project.architecture.map((hop, i) => {
+                          const { label, protocol } = splitHop(hop);
+                          const isLast = i === project.architecture.length - 1;
 
-                    <div className="mt-6 pt-4 border-t border-zinc-800/60 text-xs font-mono text-zinc-400">
-                      {project.callout}
+                          return (
+                            <li key={`${project.id}-${i}`} className="grid grid-cols-[20px_1fr] gap-x-3">
+                              <div className="relative flex justify-center">
+                                {!isLast && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="absolute left-1/2 top-4 bottom-0 w-px -translate-x-1/2 bg-line"
+                                  />
+                                )}
+                                <span className="relative z-10 bg-panel pt-0.5 font-mono text-[9px] leading-[14px] text-muted tabular">
+                                  {String(i + 1).padStart(2, "0")}
+                                </span>
+                              </div>
+                              <div className={isLast ? "" : "pb-4"}>
+                                <p className="text-[12px] leading-snug text-fg">{label}</p>
+                                {protocol && (
+                                  <p className="mt-0.5 font-mono text-[9.5px] leading-snug text-muted">
+                                    {protocol}
+                                  </p>
+                                )}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ol>
+
+                      <p className="mt-4 border-t border-line pt-4 text-[11.5px] leading-relaxed text-muted">
+                        {project.callout}
+                      </p>
                     </div>
-                  </div>
+                  </aside>
                 </div>
 
-                {/* Expanded Details */}
+                {/* Expanded case notes */}
                 {isExpanded && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-                    className="mt-8 pt-8 border-t border-zinc-800/80 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                    id={detailsId}
+                    initial={{ y: 12 }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="mt-10 grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3"
                   >
-                    <div className="p-5 rounded-xl border border-zinc-800 bg-zinc-950/70">
-                      <div className="flex items-center gap-2 text-amber-400 font-mono text-xs font-semibold mb-3">
-                        <WarningCircle size={16} weight="bold" />
-                        <span>Why This Exists</span>
-                      </div>
-                      <p className="text-xs text-zinc-400 leading-relaxed">
+                    <section className="border-t border-line pt-4">
+                      <DetailsHeading icon={WarningCircle}>Why It Exists</DetailsHeading>
+                      <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">
                         {project.problem}
                       </p>
-                    </div>
+                    </section>
 
-                    <div className="p-5 rounded-xl border border-zinc-800 bg-zinc-950/70">
-                      <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-semibold mb-3">
-                        <CheckCircle size={16} weight="bold" />
-                        <span>How I Built It</span>
-                      </div>
-                      <p className="text-xs text-zinc-400 leading-relaxed">
+                    <section className="border-t border-line pt-4">
+                      <DetailsHeading icon={CheckCircle}>How I Built It</DetailsHeading>
+                      <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">
                         {project.solution}
                       </p>
-                    </div>
+                    </section>
 
-                    <div className="p-5 rounded-xl border border-zinc-800 bg-zinc-950/70">
-                      <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs font-semibold mb-3">
-                        <ListBullets size={16} weight="bold" />
-                        <span>Key Capabilities</span>
-                      </div>
-                      <ul className="space-y-1.5 text-xs text-zinc-400">
-                        {project.keyFeatures.map((feat) => (
-                          <li key={feat} className="flex items-start gap-2">
-                            <span className="text-[#ff6b52] mt-0.5">&rsaquo;</span>
-                            <span>{feat}</span>
+                    <section className="border-t border-line pt-4">
+                      <DetailsHeading icon={ListBullets}>Key Capabilities</DetailsHeading>
+                      <ul className="mt-2.5 space-y-2">
+                        {project.keyFeatures.map((feature) => (
+                          <li
+                            key={feature}
+                            className="flex gap-2.5 text-[12.5px] leading-relaxed text-muted"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-[0.55em] h-[3px] w-[3px] shrink-0 bg-muted"
+                            />
+                            <span>{feature}</span>
                           </li>
                         ))}
                       </ul>
-                    </div>
+                    </section>
 
-                    <div className="p-5 rounded-xl border border-zinc-800 bg-zinc-950/70 md:col-span-2">
-                      <div className="flex items-center gap-2 text-[#ff6b52] font-mono text-xs font-semibold mb-3">
-                        <Cloud size={16} weight="bold" />
-                        <span>Infrastructure</span>
-                      </div>
-                      <p className="text-xs text-zinc-400 leading-relaxed">
+                    <section className="border-t border-line pt-4">
+                      <DetailsHeading icon={Cloud}>Infrastructure</DetailsHeading>
+                      <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">
                         {project.deployment}
                       </p>
-                    </div>
+                    </section>
 
-                    <div className="p-5 rounded-xl border border-zinc-800 bg-zinc-950/70">
-                      <div className="flex items-center gap-2 text-purple-400 font-mono text-xs font-semibold mb-3">
-                        <RocketLaunch size={16} weight="bold" />
-                        <span>What&apos;s Next</span>
-                      </div>
-                      <ul className="space-y-1.5 text-xs text-zinc-400">
+                    <section className="border-t border-line pt-4">
+                      <DetailsHeading icon={RocketLaunch}>What&apos;s Next</DetailsHeading>
+                      <ul className="mt-2.5 space-y-2">
                         {project.futureRoadmap.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            <span className="text-purple-400 mt-0.5">&bull;</span>
+                          <li
+                            key={item}
+                            className="flex gap-2.5 text-[12.5px] leading-relaxed text-muted"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className="mt-[0.55em] h-[3px] w-[3px] shrink-0 bg-muted"
+                            />
                             <span>{item}</span>
                           </li>
                         ))}
                       </ul>
-                    </div>
+                    </section>
                   </motion.div>
                 )}
-              </motion.div>
+              </motion.article>
             );
           })}
         </div>

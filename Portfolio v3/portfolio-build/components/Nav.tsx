@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, useScroll, useTransform, useSpring } from "motion/react";
-import { List, X, DownloadSimple } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { DownloadSimple, List, X } from "@phosphor-icons/react";
 
 const NAV_LINKS = [
   { label: "Projects", href: "#projects", id: "projects" },
@@ -14,34 +14,51 @@ const NAV_LINKS = [
 
 export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  const { scrollY, scrollYProgress } = useScroll();
-  const bgOpacity = useTransform(scrollY, [0, 80], [0, 1]);
-  const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
-  // Track active section for wayfinding
   useEffect(() => {
     const handleScroll = () => {
+      setScrolled(window.scrollY > 8);
+
       const sections = NAV_LINKS.map((link) => document.getElementById(link.id));
-      const scrollPosition = window.scrollY + 200;
+      const probe = window.scrollY + 200;
+      let nextActive = "";
 
       for (let i = sections.length - 1; i >= 0; i--) {
         const section = sections[i];
-        if (section && section.offsetTop <= scrollPosition) {
-          setActiveSection(NAV_LINKS[i].id);
+        if (section && section.offsetTop <= probe) {
+          nextActive = NAV_LINKS[i].id;
           break;
         }
       }
+
+      setActiveSection(nextActive);
     };
 
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll);
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   useEffect(() => {
     if (!menuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -51,123 +68,178 @@ export default function Nav() {
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [menuOpen]);
 
-  const handleLinkClick = () => setMenuOpen(false);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const handleDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
+
+    desktop.addEventListener("change", handleDesktop);
+    return () => desktop.removeEventListener("change", handleDesktop);
+  }, []);
+
+  const resumeClasses =
+    "min-h-11 items-center justify-center gap-2 rounded-[2px] border border-line px-3.5 font-sans text-[12px] font-medium text-fg transition-colors duration-150 hover:border-flag";
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50">
+    <header className="fixed inset-x-0 top-0 z-50">
       <motion.div
         style={{ scaleX }}
-        className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#ff6b52] origin-left z-[60]"
+        className="absolute inset-x-0 top-0 z-[60] h-[2px] origin-left bg-flag"
         aria-hidden="true"
       />
-      <motion.div
-        style={{ opacity: bgOpacity }}
-        className="absolute inset-0 border-b border-zinc-800/80 bg-zinc-950/90 backdrop-blur-md"
-        aria-hidden="true"
-      />
-      <nav
-        className="relative mx-auto flex max-w-7xl items-center justify-between px-6 py-4"
-        aria-label="Primary navigation"
+
+      <div
+        className={`border-b transition-colors duration-150 ${
+          scrolled ? "border-line bg-surface" : "border-transparent bg-transparent"
+        }`}
       >
-        {/* Brand Name */}
-        <a
-          href="#"
-          className="flex items-center gap-2 min-h-11 group focus-visible:outline-none"
-          aria-label="Prashant Bairagi -- Home"
+        <nav
+          className="shell flex h-16 items-center justify-between gap-4"
+          aria-label="Primary navigation"
         >
-          <span className="font-mono text-[16px] sm:text-[18px] font-extrabold tracking-[0.18em] text-zinc-100 uppercase transition-colors group-hover:text-white">
-            PRASHANT BAIRAGI
-          </span>
-        </a>
-
-        {/* Desktop Links with Active State Wayfinding */}
-        <ul className="hidden md:flex items-center gap-8 font-mono text-[16px] text-zinc-400" role="list">
-          {NAV_LINKS.map((link) => {
-            const isActive = activeSection === link.id;
-            return (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  className={`inline-flex items-center min-h-11 px-1 transition-colors duration-150 relative py-1 ${
-                    isActive ? "text-[#ff6b52] font-semibold" : "hover:text-zinc-100"
-                  }`}
-                >
-                  <span>{link.label}</span>
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#ff6b52] rounded-full" />
-                  )}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-
-        {/* Action CTA & Mobile Toggle */}
-        <div className="flex items-center gap-3">
           <a
-            href="/assets/resume.pdf"
-            download="Prashant_Bairagi_Resume.pdf"
-            className="hidden sm:inline-flex items-center gap-1.5 min-h-11 rounded-full border border-zinc-700 bg-zinc-900/90 px-4 py-1.5 font-mono text-[16px] font-medium text-zinc-200 transition-all duration-200 hover:border-[#ff6b52] hover:text-white hover:bg-zinc-800 active:scale-[0.97]"
+            href="#main"
+            className="inline-flex min-h-11 shrink-0 items-center"
+            aria-label="Prashant Bairagi, back to top"
           >
-            <DownloadSimple size={14} className="text-[#ff6b52]" weight="bold" />
-            <span>Resume</span>
+            <span className="flex flex-col justify-center">
+              <span className="font-sans text-[13px] font-semibold uppercase leading-none tracking-[0.12em] text-fg">
+                Prashant Bairagi
+              </span>
+              <span className="mt-1 hidden font-mono text-[9px] font-medium uppercase leading-none tracking-[0.18em] text-muted sm:block">
+                Java / Backend
+              </span>
+            </span>
           </a>
 
-          <button
-            ref={menuButtonRef}
-            className="md:hidden inline-flex items-center justify-center min-w-11 min-h-11 p-2 text-zinc-400 hover:text-white active:scale-[0.97]"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
+          <ul
+            role="list"
+            className="hidden items-center gap-5 md:flex lg:gap-6"
           >
-            {menuOpen ? <X size={20} weight="bold" /> : <List size={20} weight="bold" />}
-          </button>
-        </div>
-      </nav>
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
 
-      {/* -- Mobile Drawer -- */}
-      <motion.div
-        id="mobile-navigation"
-        initial={false}
-        animate={menuOpen ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
-        transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        className={`fixed inset-x-0 top-[76px] z-40 border-b border-zinc-800 bg-zinc-950 px-6 py-6 md:hidden ${
-          menuOpen ? "pointer-events-auto" : "pointer-events-none"
-        }`}
-        aria-hidden={!menuOpen}
-        inert={!menuOpen}
-      >
-        <ul className="flex flex-col gap-5 font-mono text-[18px]" role="list">
-          {NAV_LINKS.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                className={`inline-flex w-full items-center min-h-11 transition-colors ${
-                  activeSection === link.id ? "text-[#ff6b52] font-semibold" : "text-zinc-400 hover:text-zinc-100"
-                }`}
-                onClick={handleLinkClick}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-          <li className="pt-2 border-t border-zinc-800">
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    aria-current={isActive ? "location" : undefined}
+                    className={`inline-flex min-h-11 items-center font-sans text-[13px] transition-colors duration-150 ${
+                      isActive
+                        ? "text-fg underline-flag"
+                        : "text-muted hover:text-fg"
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <span className="hidden items-center gap-2 lg:inline-flex">
+              <span className="tick" aria-hidden="true" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                Open to backend roles
+              </span>
+            </span>
+
+            <span
+              className="hidden h-4 w-px bg-line lg:block"
+              aria-hidden="true"
+            />
+
             <a
               href="/assets/resume.pdf"
               download="Prashant_Bairagi_Resume.pdf"
-              onClick={handleLinkClick}
-              className="w-full inline-flex items-center justify-center gap-2 min-h-11 rounded-full border border-[#ff6b52] px-5 py-2.5 text-[16px] font-mono text-[#ff6b52]"
+              className={`hidden sm:inline-flex ${resumeClasses}`}
             >
-              <DownloadSimple size={15} weight="bold" />
-              <span>Download Resume</span>
+              <DownloadSimple size={14} aria-hidden="true" />
+              <span>Resume</span>
+              <span className="sr-only"> (PDF)</span>
             </a>
-          </li>
-        </ul>
-      </motion.div>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-line text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg md:hidden"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+            >
+              {menuOpen ? (
+                <X size={18} aria-hidden="true" />
+              ) : (
+                <List size={18} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      <nav
+        id="mobile-navigation"
+        aria-label="Mobile navigation"
+        inert={!menuOpen}
+        aria-hidden={!menuOpen}
+        className={`fixed inset-x-0 bottom-0 top-16 z-40 border-t border-line bg-surface transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden ${
+          menuOpen
+            ? "visible translate-y-0"
+            : "pointer-events-none invisible -translate-y-2"
+        }`}
+      >
+        <div className="shell flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain pb-6 pt-2">
+          <ul role="list" className="divide-y divide-line border-b border-line">
+            {NAV_LINKS.map((link) => {
+              const isActive = activeSection === link.id;
+
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={() => setMenuOpen(false)}
+                    aria-current={isActive ? "location" : undefined}
+                    className="flex min-h-[52px] items-center font-sans text-[15px] text-muted transition-colors duration-150 hover:text-fg"
+                  >
+                    <span className={isActive ? "text-fg underline-flag" : undefined}>
+                      {link.label}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="mt-auto pt-8">
+            <div className="border-t border-line pt-4">
+              <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                <span className="tick" aria-hidden="true" />
+                Open to backend roles
+              </p>
+
+              <a
+                href="/assets/resume.pdf"
+                download="Prashant_Bairagi_Resume.pdf"
+                onClick={() => setMenuOpen(false)}
+                className={`mt-4 inline-flex w-full ${resumeClasses}`}
+              >
+                <DownloadSimple size={14} aria-hidden="true" />
+                <span>Download resume</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
     </header>
   );
 }

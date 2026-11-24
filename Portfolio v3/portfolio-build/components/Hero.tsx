@@ -1,319 +1,402 @@
 "use client";
 
+import { useRef, useState, type KeyboardEvent } from "react";
 import { motion } from "motion/react";
 import {
   ArrowUpRight,
-  GithubLogo,
-  LinkedinLogo,
-  Code,
-  DownloadSimple,
-  TreeStructure,
-  CheckCircle,
   SpinnerGap,
   WarningCircle,
-  ArrowClockwise,
-  BracketsCurly,
 } from "@phosphor-icons/react";
-import { useState } from "react";
 import JsonHighlight from "./JsonHighlight";
 import { formatJsonResponse } from "../lib/json-highlight";
 
+const TABS = [
+  { id: "api", label: "Live API" },
+  { id: "schema", label: "ER Schema" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
+const SOCIAL_LINKS = [
+  {
+    label: "GitHub",
+    href: "https://github.com/PrashantOmBairagi",
+  },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/prashant-bairagi-kmlpr/",
+  },
+  {
+    label: "LeetCode",
+    href: "https://leetcode.com/u/prashantbairagi2018/",
+  },
+] as const;
+
+const API_ENDPOINT = "https://aws.api.prashantbairagi.tech/core/api/v1/public/info";
+
 export default function Hero() {
-  const [activeTab, setActiveTab] = useState<"api" | "schema">("api");
-  const [apiState, setApiState] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [activeTab, setActiveTab] = useState<TabId>("api");
+  const [apiState, setApiState] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
   const [apiResponse, setApiResponse] = useState<string>("");
   const [apiError, setApiError] = useState<string>("");
   const [apiStatus, setApiStatus] = useState<number | null>(null);
   const [apiLatency, setApiLatency] = useState<number | null>(null);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const hitApi = async () => {
     setApiState("loading");
     setApiError("");
     setApiStatus(null);
     setApiLatency(null);
+
     const start = performance.now();
+
     try {
       const res = await fetch("/api/public-info", {
         method: "GET",
         headers: { Accept: "application/json" },
       });
+
       if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+
       const data: unknown = await res.json();
       const latency = Math.round(performance.now() - start);
+
       setApiLatency(latency);
       setApiStatus(res.status);
       setApiResponse(formatJsonResponse(data));
       setApiState("success");
     } catch (err) {
       const latency = Math.round(performance.now() - start);
+
       setApiLatency(latency);
       setApiError(err instanceof Error ? err.message : "Request failed");
       setApiState("error");
     }
   };
 
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex = index;
+
+    if (event.key === "ArrowRight") {
+      nextIndex = (index + 1) % TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (index - 1 + TABS.length) % TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = TABS.length - 1;
+    } else {
+      return;
+    }
+
+    event.preventDefault();
+    setActiveTab(TABS[nextIndex].id);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
   return (
-    <section className="relative min-h-[100dvh] flex items-center justify-center pt-24 pb-16 px-6 overflow-hidden">
-      {/* Background Grid */}
-      <div className="absolute inset-0 pointer-events-none opacity-[0.12]">
-        <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <pattern id="hero-grid" width="48" height="48" patternUnits="userSpaceOnUse">
-              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-zinc-700" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#hero-grid)" />
-        </svg>
-      </div>
-
-      <div className="relative mx-auto max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-        {/* Left Column */}
+    <section className="surface-canvas relative flex min-h-[100dvh] items-center overflow-x-clip pb-16 pt-28 sm:pt-32 lg:pb-20 lg:pt-28">
+      <div className="shell grid w-full grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <motion.div
-          initial={{ y: 20 }}
+          initial={{ y: 24 }}
           animate={{ y: 0 }}
-          transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
-          className="lg:col-span-7 flex flex-col items-start"
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          className="min-w-0 lg:col-span-7"
         >
-          {/* Status — plain, no dot */}
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-zinc-800 bg-zinc-900/90 text-zinc-300 font-mono text-xs mb-6 shadow-sm backdrop-blur-md">
-            <span className="tracking-wide font-medium">JAVA BACKEND ENGINEER</span>
-            <span className="text-zinc-700">|</span>
-            <span className="text-zinc-400">AWS · DOCKER · SPRING BOOT</span>
-          </div>
-
-          {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tighter text-zinc-50 leading-[1.08] mb-6">
-            I build backends that{" "}
-            <span className="text-zinc-100 font-extrabold">
-              don&apos;t go down
-            </span>{" "}
-            on a Friday night.
-          </h1>
-
-          {/* Subtext — conversational */}
-          <p className="text-base sm:text-lg text-zinc-400 leading-relaxed max-w-[54ch] mb-8">
-            Java &amp; Spring Boot developer. I containerize things, put them behind Nginx,
-            and make sure they stay up. Currently studying at JEC Jabalpur while running
-            production services on AWS.
+          <p className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+            <span className="inline-flex items-center gap-2">
+              <span className="tick" aria-hidden="true" />
+              Java / Spring Boot / AWS
+            </span>
+            <span
+              className="hidden h-3 w-px bg-line-strong sm:block"
+              aria-hidden="true"
+            />
+            <span>Jabalpur, IN &middot; IST</span>
           </p>
 
-          {/* CTAs */}
-          <div className="flex flex-wrap items-center gap-4 mb-3">
+          <h1 className="display max-w-[14ch] text-[clamp(3rem,7.4vw,5.5rem)] font-normal leading-[1.0] tracking-[-0.02em] text-fg">
+            I build backends that don&apos;t go down on a{" "}
+            <em className="italic">Friday night.</em>
+          </h1>
+
+          <p className="mt-6 max-w-[50ch] text-[15px] leading-relaxed text-muted sm:text-base lg:text-[17px]">
+            Java &amp; Spring Boot developer. I containerize services, put them
+            behind Nginx, and make sure they stay up. Studying at JEC Jabalpur
+            while running production services on AWS.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <a
               href="#projects"
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-[#ff6b52] text-zinc-950 font-semibold text-[16px] tracking-tight transition-all duration-200 hover:bg-[#ff816b] hover:shadow-[0_0_28px_rgba(255,107,82,0.3)] active:scale-[0.97]"
+              className="inline-flex min-h-11 items-center gap-2.5 rounded-[2px] border border-flag bg-flag px-5 py-3 font-sans text-[14px] font-semibold text-flag-ink transition-colors duration-150 hover:bg-flag/90"
             >
-              <span>See what I&apos;ve shipped</span>
-              <ArrowUpRight size={16} weight="bold" />
+              <span>See the work</span>
+              <ArrowUpRight size={16} weight="bold" aria-hidden="true" />
             </a>
 
             <a
               href="/assets/resume.pdf"
               download="Prashant_Bairagi_Resume.pdf"
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full border border-zinc-700 bg-zinc-900/90 text-zinc-200 font-mono font-medium text-[16px] transition-all duration-200 hover:border-[#ff6b52] hover:text-white hover:bg-zinc-800 active:scale-[0.97]"
+              className="inline-flex min-h-11 items-center font-sans text-[14px] font-medium text-fg underline decoration-line-strong decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-flag"
             >
-              <DownloadSimple size={16} className="text-[#ff6b52]" weight="bold" />
-              <span>Resume</span>
+              Download r&eacute;sum&eacute;
             </a>
           </div>
 
-          {/* Resume date */}
-          <div className="flex items-center gap-2 font-mono text-xs text-zinc-400 mb-8 pl-1">
-            <CheckCircle size={14} className="text-zinc-400" weight="bold" />
-            <span>Updated November 2026</span>
-          </div>
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 border-t border-line">
+            <ul
+              role="list"
+              className="flex flex-wrap items-center divide-x divide-line"
+            >
+              {SOCIAL_LINKS.map((social, index) => (
+                <li key={social.href}>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex min-h-11 items-center font-mono text-[11px] text-muted transition-colors duration-150 hover:text-fg ${
+                      index === 0
+                        ? "pr-4"
+                        : index === SOCIAL_LINKS.length - 1
+                          ? "pl-4"
+                          : "px-4"
+                    }`}
+                  >
+                    {social.label}
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
 
-          {/* Social links */}
-          <div className="flex flex-wrap items-center gap-6 pt-6 border-t border-zinc-800/80 w-full font-mono text-xs text-zinc-400">
-            <a
-              href="https://github.com/PrashantOmBairagi"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-11 hover:text-zinc-300 transition-colors"
-            >
-              <GithubLogo size={16} />
-              <span>@PrashantOmBairagi</span>
-            </a>
-            <a
-              href="https://www.linkedin.com/in/prashant-bairagi-kmlpr/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-11 hover:text-zinc-300 transition-colors"
-            >
-              <LinkedinLogo size={16} />
-              <span>LinkedIn</span>
-            </a>
-            <a
-              href="https://leetcode.com/u/prashantbairagi2018/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 min-h-11 hover:text-zinc-300 transition-colors"
-            >
-              <Code size={16} />
-              <span>200+ LeetCode</span>
-            </a>
+            <p className="py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+              Updated November 2026
+            </p>
           </div>
         </motion.div>
 
-        {/* Right Column — API Tester + ER Schema */}
         <motion.div
-          initial={{ x: 20 }}
-          animate={{ x: 0 }}
-          transition={{ duration: 0.65, delay: 0.15, ease: [0.23, 1, 0.32, 1] }}
-          className="lg:col-span-5"
+          initial={{ y: 24 }}
+          animate={{ y: 0 }}
+          transition={{
+            duration: 0.35,
+            delay: 0.08,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="min-w-0 lg:col-span-5"
         >
-          <div className="rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl overflow-hidden backdrop-blur-sm">
-            {/* Window Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800/80 bg-zinc-900/70">
-              <div className="flex items-center gap-1.5">
-                <div className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-                <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-              </div>
+          <div className="overflow-hidden rounded-[6px] border border-line bg-panel shadow-[0_20px_60px_rgba(0,0,0,0.35)]">
+            <div className="flex min-h-14 items-center gap-2 border-b border-line px-3 sm:px-4">
+              <span className="label shrink-0 text-fg">Public API</span>
+              <span
+                className="hidden h-3 w-px shrink-0 bg-line sm:block"
+                aria-hidden="true"
+              />
 
-              {/* Tabs */}
-              <div className="flex items-center bg-zinc-950 p-0.5 rounded-lg border border-zinc-800">
-                <button
-                  onClick={() => setActiveTab("api")}
-                  className={`px-3 py-1 min-h-11 rounded text-xs font-mono transition-colors flex items-center gap-1.5 ${
-                    activeTab === "api" ? "bg-zinc-800 text-zinc-100 font-medium" : "text-zinc-400 hover:text-zinc-300"
-                  }`}
-                >
-                  <BracketsCurly size={13} />
-                  <span>Live API</span>
-                </button>
-                <button
-                  onClick={() => setActiveTab("schema")}
-                  className={`px-3 py-1 min-h-11 rounded text-xs font-mono transition-colors flex items-center gap-1.5 ${
-                    activeTab === "schema" ? "bg-zinc-800 text-zinc-100 font-medium" : "text-zinc-400 hover:text-zinc-300"
-                  }`}
-                >
-                  <TreeStructure size={13} />
-                  <span>ER Schema</span>
-                </button>
-              </div>
+              <span className="min-w-0 flex-1 truncate font-mono text-[10px] tracking-[0.02em] text-muted sm:text-[11px]">
+                GET {API_ENDPOINT}
+              </span>
 
-              {/* Right indicator */}
               {activeTab === "api" ? (
                 <button
+                  type="button"
                   onClick={hitApi}
                   disabled={apiState === "loading"}
-                  className="inline-flex items-center justify-center min-w-11 min-h-11 rounded hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 transition-colors disabled:opacity-50"
-                  title="Send GET request"
-                  aria-label="Send GET request"
+                  aria-busy={apiState === "loading"}
+                  className="inline-flex min-h-11 min-w-16 shrink-0 items-center justify-center gap-1.5 rounded-[2px] border border-flag bg-flag px-3 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-flag-ink transition-colors duration-150 hover:bg-flag/90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {apiState === "loading" ? (
-                    <SpinnerGap size={14} className="animate-spin" />
-                  ) : (
-                    <ArrowClockwise size={14} />
+                  {apiState === "loading" && (
+                    <SpinnerGap
+                      size={13}
+                      className="animate-spin"
+                      aria-hidden="true"
+                    />
                   )}
+                  <span>{apiState === "loading" ? "Sending" : "Send"}</span>
                 </button>
               ) : (
-                <div className="flex items-center gap-1 text-[#ff6b52] text-xs font-mono font-medium">
-                  <span>3NF Relational</span>
-                </div>
+                <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+                  Read-only
+                </span>
               )}
             </div>
 
-            {/* Content Area */}
-            <div className="h-[360px] overflow-hidden flex flex-col bg-zinc-950">
-              {activeTab === "api" ? (
-                /* API Tester Panel */
-                <div className="flex-1 flex flex-col p-4 font-mono text-xs overflow-y-auto">
-                  {/* Endpoint bar */}
-                  <div className="flex items-center gap-2 mb-4 p-3 rounded-lg border border-zinc-800 bg-zinc-900/60">
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold text-xs">GET</span>
-                    <span className="text-zinc-300 text-xs truncate">/api/v1/public/info</span>
+            <div className="flex items-center justify-between gap-3 border-b border-line px-3 sm:px-4">
+              <div
+                role="tablist"
+                aria-label="Console view"
+                className="flex items-center gap-6"
+              >
+                {TABS.map((tab, index) => {
+                  const isActive = activeTab === tab.id;
+
+                  return (
                     <button
-                      onClick={hitApi}
-                      disabled={apiState === "loading"}
-                      className="ml-auto inline-flex items-center justify-center min-h-11 px-3 py-1.5 rounded-md bg-[#ff6b52] text-zinc-950 font-bold text-xs hover:bg-[#ff816b] transition-colors disabled:opacity-50 active:scale-[0.97]"
+                      key={tab.id}
+                      ref={(node) => {
+                        tabRefs.current[index] = node;
+                      }}
+                      id={`hero-tab-${tab.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-controls={`hero-panel-${tab.id}`}
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => setActiveTab(tab.id)}
+                      onKeyDown={(event) => handleTabKeyDown(event, index)}
+                      className={`relative inline-flex min-h-11 items-center font-mono text-[10px] uppercase tracking-[0.14em] transition-colors duration-150 ${
+                        isActive ? "text-fg" : "text-muted hover:text-fg"
+                      }`}
                     >
-                      {apiState === "loading" ? "Sending..." : "Send"}
+                      {tab.label}
+                      {isActive && (
+                        <span
+                          className="absolute inset-x-0 bottom-0 h-[2px] bg-flag"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <span className="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-muted sm:block">
+                {activeTab === "api" ? "v1 / JSON" : "3NF / Relational"}
+              </span>
+            </div>
+
+            <div className="h-[380px] sm:h-[400px]">
+              <div
+                id="hero-panel-api"
+                role="tabpanel"
+                aria-labelledby="hero-tab-api"
+                aria-busy={apiState === "loading"}
+                hidden={activeTab !== "api"}
+                className="h-full"
+              >
+                <p role="status" aria-live="polite" className="sr-only">
+                  {apiState === "idle" && "No request in flight"}
+                  {apiState === "loading" && "Request in flight"}
+                  {apiState === "success" &&
+                    `Response ${apiStatus ?? 200} OK in ${apiLatency ?? 0} milliseconds`}
+                  {apiState === "error" && `Request failed: ${apiError}`}
+                </p>
+
+                {apiState === "idle" && (
+                  <div className="flex h-full flex-col justify-between p-4 sm:p-5">
+                    <div>
+                      <p className="label text-muted">No request in flight</p>
+                      <p className="mt-4 max-w-[38ch] font-sans text-[13px] leading-relaxed text-muted">
+                        Run the GET to read public service metadata from the
+                        live Spring Boot backend.
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-line pt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+                      <span>Kharcha Pani</span>
+                      <span>JSON</span>
+                    </div>
+                  </div>
+                )}
+
+                {apiState === "loading" && (
+                  <div className="flex h-full flex-col items-center justify-center gap-3 px-4">
+                    <SpinnerGap
+                      size={18}
+                      className="animate-spin text-flag"
+                      aria-hidden="true"
+                    />
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                      Request in flight
+                    </p>
+                  </div>
+                )}
+
+                {apiState === "error" && (
+                  <div className="flex h-full flex-col justify-center p-4 sm:p-5">
+                    <div className="flex items-center gap-2">
+                      <WarningCircle
+                        size={16}
+                        className="text-danger"
+                        aria-hidden="true"
+                      />
+                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-danger">
+                        Request failed
+                      </p>
+                    </div>
+
+                    <p className="mt-3 max-w-[38ch] font-sans text-[13px] leading-relaxed text-muted">
+                      {apiError}
+                    </p>
+
+                    {apiLatency !== null && (
+                      <p className="mt-2 font-mono text-[10px] tabular text-muted">
+                        {apiLatency} ms
+                      </p>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={hitApi}
+                      className="mt-5 inline-flex min-h-11 w-fit items-center font-mono text-[10px] uppercase tracking-[0.14em] text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-flag"
+                    >
+                      Retry
                     </button>
                   </div>
+                )}
 
-                  {/* Response area */}
-                  <div className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 p-4 overflow-y-auto">
-                    {apiState === "idle" && (
-                      <div className="h-full flex flex-col items-center justify-center text-zinc-400 gap-3">
-                        <BracketsCurly size={28} className="text-zinc-600" />
-                        <span className="text-xs">Hit &quot;Send&quot; to query the live Spring Boot backend</span>
-                        <span className="text-xs text-zinc-400">Returns Kharcha Pani service metadata</span>
-                      </div>
-                    )}
+                {apiState === "success" && (
+                  <div className="flex h-full min-h-0 flex-col">
+                    <div className="flex min-h-11 items-center gap-2 border-b border-line px-4 font-mono text-[10px] uppercase tracking-[0.12em]">
+                      <span className="tick" aria-hidden="true" />
+                      <span className="text-fg">{apiStatus ?? 200} OK</span>
+                      <span className="text-muted" aria-hidden="true">
+                        &middot;
+                      </span>
+                      <span className="tabular text-muted">
+                        {apiLatency !== null ? `${apiLatency} ms` : "0 ms"}
+                      </span>
+                      <span className="ml-auto hidden text-muted sm:inline">
+                        Kharcha Pani
+                      </span>
+                    </div>
 
-                    {apiState === "loading" && (
-                      <div className="h-full flex flex-col items-center justify-center text-zinc-400 gap-3">
-                        <SpinnerGap size={28} className="animate-spin text-[#ff6b52]" />
-                        <span className="text-xs">Fetching from live backend...</span>
-                      </div>
-                    )}
-
-                    {apiState === "error" && (
-                      <div className="h-full flex flex-col items-center justify-center gap-3">
-                        <WarningCircle size={28} className="text-amber-400" />
-                        <span className="text-xs text-zinc-400">Request failed</span>
-                        <span className="text-xs text-zinc-400 max-w-[35ch] text-center">{apiError}</span>
-                        <button
-                          onClick={hitApi}
-                          className="mt-1 inline-flex items-center justify-center min-h-11 px-3 py-1.5 rounded-md border border-zinc-700 text-xs text-zinc-300 hover:text-white hover:border-zinc-500 transition-colors"
-                        >
-                          Retry
-                        </button>
-                      </div>
-                    )}
-
-                    {apiState === "success" && (
-                      <div>
-                        <div className="flex items-center gap-2 mb-3 text-xs font-medium">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
-                          <span className="text-emerald-400">
-                            {apiStatus ?? 200} OK
-                          </span>
-                          <span className="text-zinc-600">·</span>
-                          <span className="text-zinc-400">
-                            {apiLatency !== null ? `${apiLatency} ms` : "— ms"}
-                          </span>
-                          <span className="text-zinc-600">·</span>
-                          <span className="text-zinc-400">Kharcha Pani</span>
-                        </div>
-                        <pre className="text-zinc-300 text-[15px] leading-relaxed whitespace-pre-wrap break-words">
-                          <JsonHighlight json={apiResponse} />
-                        </pre>
-                      </div>
-                    )}
+                    <pre className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap break-words p-4 font-mono text-[11px] leading-[1.7] text-fg sm:text-[12px]">
+                      <JsonHighlight json={apiResponse} />
+                    </pre>
                   </div>
-                </div>
-              ) : (
-                /* ER Schema Panel */
-                <div className="p-3 w-full h-full flex flex-col items-center justify-center bg-zinc-950 overflow-hidden">
-                  <div className="relative w-full h-full flex items-center justify-center overflow-hidden rounded-lg bg-zinc-900/50 border border-zinc-800 p-2">
+                )}
+              </div>
+
+              <div
+                id="hero-panel-schema"
+                role="tabpanel"
+                aria-labelledby="hero-tab-schema"
+                hidden={activeTab !== "schema"}
+                className="h-full"
+              >
+                <div className="h-full p-3 sm:p-4">
+                  <div className="flex h-full items-center justify-center overflow-hidden rounded-[4px] border border-line bg-surface p-2">
                     <img
                       src="/assets/schema-er-diagram.png"
-                      alt="Kharcha Pani Relational Schema ER Diagram"
-                      className="max-h-full max-w-full object-contain rounded transition-transform duration-300 sm:scale-110 md:scale-125"
+                      alt="Entity-relationship diagram of the Kharcha Pani relational schema"
+                      width={1350}
+                      height={942}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto max-h-full w-auto max-w-full object-contain"
                     />
                   </div>
                 </div>
-              )}
-            </div>
-
-            {/* Bottom bar — only show on success */}
-            {activeTab === "api" && apiState === "success" && (
-              <div className="px-4 py-2.5 bg-zinc-950 border-t border-zinc-800 flex items-center justify-between text-xs font-mono text-zinc-400">
-                <span className="truncate">GET /api/v1/public/info</span>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  <span className="text-zinc-400">
-                    {apiLatency !== null ? `${apiLatency} ms` : ""}
-                  </span>
-                  <div className="flex items-center gap-1.5 font-medium text-emerald-400">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 flex-shrink-0" />
-                    <span>{apiStatus ?? 200} OK</span>
-                  </div>
-                </div>
               </div>
-            )}
+            </div>
           </div>
         </motion.div>
       </div>

@@ -1,14 +1,14 @@
 import { tokenizeJson, type JsonTokenKind } from "../lib/json-highlight";
 
 const TOKEN_CLASSES: Record<JsonTokenKind, string> = {
-  key: "text-[#ff6b52]",
-  string: "text-emerald-300",
-  number: "text-amber-300",
-  boolean: "text-purple-400",
-  null: "text-purple-400",
-  punctuation: "",
+  key: "text-flag",
+  string: "text-fg",
+  number: "text-muted",
+  boolean: "text-flag",
+  null: "text-flag",
+  punctuation: "text-muted",
   whitespace: "",
-  plain: "",
+  plain: "text-fg",
 };
 
 /**

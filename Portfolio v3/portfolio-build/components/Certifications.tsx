@@ -1,8 +1,15 @@
 "use client";
 
-import { motion } from "motion/react";
-import { Certificate, Trophy, Cpu, CloudCheck, Eye, X, type Icon } from "@phosphor-icons/react";
-import { useState, useEffect, useRef } from "react";
+import {
+  ArrowUpRight,
+  Certificate,
+  CloudCheck,
+  Cpu,
+  Trophy,
+  X,
+  type Icon,
+} from "@phosphor-icons/react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 interface CertItem {
   id: string;
@@ -13,7 +20,6 @@ interface CertItem {
   width: number;
   height: number;
   icon: Icon;
-  color: string;
   details: string;
   skills: string[];
 }
@@ -28,7 +34,6 @@ const CERTS: CertItem[] = [
     width: 1920,
     height: 1375,
     icon: Certificate,
-    color: "#ff6b52",
     details: "Advanced relational algebra, normal forms (1NF-BCNF), SQL optimization, B+ trees, ACID transaction concurrency control, and index structures.",
     skills: ["SQL", "Relational Algebra", "Normalization", "Concurrency Control"],
   },
@@ -41,7 +46,6 @@ const CERTS: CertItem[] = [
     width: 1200,
     height: 896,
     icon: CloudCheck,
-    color: "#FF9900",
     details: "Core AWS cloud architecture, EC2 compute models, IAM policies, VPC security groups, S3, and cloud billing concepts.",
     skills: ["AWS EC2", "IAM", "VPC Networking", "Cloud Security"],
   },
@@ -54,7 +58,6 @@ const CERTS: CertItem[] = [
     width: 1920,
     height: 1375,
     icon: Cpu,
-    color: "#00E5FF",
     details: "Micro-electromechanical systems, silicon micromachining, photolithography, cleanroom fabrication, and transducer physics.",
     skills: ["MEMS", "Microfabrication", "Sensor Physics", "Cleanroom Techniques"],
   },
@@ -67,7 +70,6 @@ const CERTS: CertItem[] = [
     width: 1920,
     height: 1375,
     icon: Trophy,
-    color: "#3776AB",
     details: "Algorithmic thinking, recursion, data structures, dynamic programming paradigms, and computational problem solving.",
     skills: ["Python", "Algorithms", "Recursion", "Data Structures"],
   },
@@ -80,7 +82,6 @@ const CERTS: CertItem[] = [
     width: 1754,
     height: 1241,
     icon: Certificate,
-    color: "#124191",
     details: "Machine learning pipelines, predictive modeling, statistical validation, and telecommunications data analytics.",
     skills: ["Machine Learning", "Data Analytics", "Telecom Systems"],
   },
@@ -93,11 +94,21 @@ const CERTS: CertItem[] = [
     width: 862,
     height: 513,
     icon: Trophy,
-    color: "#10B981",
     details: "Satellite telemetry, multispectral data analysis, spatial coordinates mapping, and digital image processing.",
     skills: ["Satellite Telemetry", "Spatial Analysis", "Data Processing"],
   },
 ];
+
+function StatusMark({ verified }: { verified: boolean }) {
+  return verified ? (
+    <span className="tick" aria-hidden="true" />
+  ) : (
+    <span
+      className="inline-block h-[7px] w-[7px] shrink-0 border border-line-strong"
+      aria-hidden="true"
+    />
+  );
+}
 
 export default function Certifications() {
   const [selectedCert, setSelectedCert] = useState<CertItem | null>(null);
@@ -139,147 +150,167 @@ export default function Certifications() {
     triggerRef.current?.focus();
   };
 
-  const handleDialogClick = (event: React.MouseEvent<HTMLDialogElement>) => {
+  const handleDialogClick = (event: MouseEvent<HTMLDialogElement>) => {
     if (event.target === dialogRef.current) closeCert();
   };
 
-  return (
-    <section id="certifications" className="relative py-28 px-6 bg-zinc-950/60 border-t border-zinc-800/80">
-      <div className="relative mx-auto max-w-7xl">
-        {/* Header — no eyebrow */}
-        <div className="mb-16 pb-6 border-b border-zinc-800">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-zinc-100">
-            Courses I actually completed
-          </h2>
-        </div>
+  const SelectedIcon = selectedCert?.icon;
 
-        {/* Certifications Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CERTS.map((cert, idx) => {
-            const Icon = cert.icon;
+  return (
+    <section id="certifications" className="surface-paper relative py-24 sm:py-28">
+      <div className="shell">
+        <header className="flex flex-col gap-5 pb-8 md:flex-row md:items-end md:justify-between md:gap-12">
+          <div>
+            <p className="label">PROOF / COURSES</p>
+            <h2 className="mt-3 font-serif text-[2.1rem] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[2.75rem]">
+              Courses I finished.
+            </h2>
+          </div>
+          <p className="font-mono text-[10.5px] leading-relaxed text-muted md:text-right">
+            Six credentials · 2024–2026
+          </p>
+        </header>
+
+        <ul className="divide-y divide-line border-y border-line">
+          {CERTS.map((cert) => {
+            const verified = /elite|verified/i.test(cert.status);
+
             return (
-              <motion.div
-                key={cert.id}
-                initial={{ y: 20 }}
-                whileInView={{ y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: idx * 0.05, ease: [0.23, 1, 0.32, 1] }}
-                className="group rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 flex flex-col justify-between hover:border-zinc-700 transition-all duration-200 hover:-translate-y-1 shadow-lg overflow-hidden"
-              >
-                <div>
-                  {/* Thumbnail with overlay on hover */}
+              <li key={cert.id} className="group">
+                <div className="grid grid-cols-[96px_1fr] items-start gap-x-4 gap-y-3 py-5 sm:grid-cols-[112px_1fr] sm:gap-x-5 sm:py-6 lg:grid-cols-12 lg:items-center lg:gap-x-6 lg:gap-y-0">
+                  {/* Thumbnail opens the document */}
                   <button
                     type="button"
                     onClick={(event) => openCert(cert, event.currentTarget)}
-                    className="relative block w-full h-36 rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950 mb-4 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b52] focus-visible:ring-inset"
+                    className="h-16 w-24 self-start overflow-hidden rounded-[2px] border border-line bg-raised transition-colors duration-150 group-hover:border-line-strong lg:col-span-2 lg:self-center"
                     aria-label={`View ${cert.title} certificate`}
                   >
                     <CertImage
                       cert={cert}
-                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 opacity-80 group-hover:opacity-100"
+                      className="h-full w-full object-cover object-center grayscale"
                     />
-                    <div className="absolute inset-0 bg-zinc-950/40 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex items-center justify-center gap-1.5 text-xs font-mono text-zinc-100 font-medium backdrop-blur-[2px]">
-                      <Eye size={16} />
-                      <span>View Credential</span>
-                    </div>
                   </button>
 
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <div 
-                        className="w-7 h-7 rounded flex items-center justify-center border border-zinc-800 bg-zinc-950"
-                        style={{ color: cert.color }}
+                  <div className="min-w-0 lg:col-span-5">
+                    <h3 className="font-serif text-[1.18rem] leading-[1.18] tracking-[-0.01em] text-fg sm:text-[1.3rem]">
+                      {cert.title}
+                    </h3>
+                    <p className="mt-1 font-mono text-[10.5px] leading-relaxed text-muted lg:hidden">
+                      {cert.issuer}
+                    </p>
+                    <div className="mt-1.5 flex items-center gap-2 lg:hidden">
+                      <StatusMark verified={verified} />
+                      <span
+                        className={`font-mono text-[10px] leading-snug ${
+                          verified ? "text-fg" : "text-muted"
+                        }`}
                       >
-                        <Icon size={16} weight="bold" />
-                      </div>
-                      <span className="text-xs font-mono text-[#ff6b52] font-semibold">
                         {cert.status}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded font-mono text-xs bg-zinc-950 border border-zinc-800 text-zinc-400">
-                      {cert.issuer}
+                  </div>
+
+                  <p className="hidden font-mono text-[10.5px] leading-relaxed text-muted lg:col-span-2 lg:block">
+                    {cert.issuer}
+                  </p>
+
+                  <div className="hidden items-center gap-2 lg:col-span-2 lg:flex">
+                    <StatusMark verified={verified} />
+                    <span
+                      className={`font-mono text-[10px] leading-snug ${
+                        verified ? "text-fg" : "text-muted"
+                      }`}
+                    >
+                      {cert.status}
                     </span>
                   </div>
 
-                  <h3 className="text-base font-bold text-zinc-100 mb-2 line-clamp-1">
-                    {cert.title}
-                  </h3>
-
-                  <p className="text-xs text-zinc-400 leading-relaxed mb-4 line-clamp-2">
-                    {cert.details}
-                  </p>
+                  <div className="col-start-2 lg:col-span-1 lg:col-start-auto lg:justify-self-end">
+                    <button
+                      type="button"
+                      onClick={(event) => openCert(cert, event.currentTarget)}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted transition-colors duration-150 hover:text-fg group-hover:text-fg group-hover:underline group-hover:decoration-flag group-hover:decoration-1 group-hover:underline-offset-4"
+                      aria-label={`View ${cert.title} certificate`}
+                    >
+                      <span>View</span>
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-
-                <div className="flex flex-wrap gap-1 pt-3 border-t border-zinc-800/80">
-                  {cert.skills.map((skill) => (
-                    <span key={skill} className="px-2 py-0.5 rounded text-xs font-mono bg-zinc-950 text-zinc-400 border border-zinc-800/60">
-                      {skill}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </div>
 
-      {/* Certificate Preview Modal / Lightbox */}
+      {/* Certificate lightbox, styled as a paper document */}
       <dialog
         ref={dialogRef}
         onClose={handleDialogClose}
         onClick={handleDialogClick}
         aria-labelledby={selectedCert ? "cert-dialog-title" : undefined}
         aria-describedby={selectedCert ? "cert-dialog-details" : undefined}
-        className="cert-dialog fixed inset-0 z-50 m-auto w-[calc(100%-2rem)] max-w-3xl max-h-[90vh] overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 p-0 text-zinc-100 shadow-2xl"
+        className="cert-dialog fixed inset-0 z-50 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-[6px] border border-line-strong bg-surface p-0 text-fg"
       >
-        {selectedCert && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
-            className="flex max-h-[90vh] flex-col"
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-zinc-800 bg-zinc-950/80">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="text-xs font-mono text-[#ff6b52] font-semibold">{selectedCert.issuer}</span>
-                <span className="text-zinc-600" aria-hidden="true">|</span>
-                <h4 id="cert-dialog-title" className="text-sm font-bold text-zinc-200">{selectedCert.title}</h4>
+        {selectedCert && SelectedIcon && (
+          <>
+            <div className="h-[2px] w-full bg-flag" aria-hidden="true" />
+
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface px-5 py-4 sm:px-6">
+              <div className="flex min-w-0 items-start gap-3">
+                <span
+                  className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-line bg-raised text-fg"
+                  aria-hidden="true"
+                >
+                  <SelectedIcon size={15} />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.14em] text-muted">
+                    {selectedCert.issuer}
+                  </p>
+                  <h4
+                    id="cert-dialog-title"
+                    className="mt-1 font-serif text-[1.1rem] leading-tight tracking-[-0.01em] text-fg sm:text-[1.3rem]"
+                  >
+                    {selectedCert.title}
+                  </h4>
+                </div>
               </div>
+
               <button
                 type="button"
                 onClick={closeCert}
-                className="inline-flex shrink-0 items-center justify-center min-w-11 min-h-11 p-1.5 rounded-lg border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border border-line text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg"
                 aria-label="Close certificate preview"
               >
-                <X size={18} />
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
 
-            {/* Certificate Image View */}
-            <div className="p-6 overflow-y-auto bg-zinc-950 flex flex-col items-center">
-              <div className="relative rounded-lg overflow-hidden border border-zinc-800 shadow-xl max-w-full">
+            <div className="px-5 pb-6 pt-5 sm:px-6">
+              <div className="border border-line-strong bg-raised p-2">
                 <CertImage
                   cert={selectedCert}
                   loading="eager"
-                  className="max-h-[60vh] object-contain w-auto mx-auto rounded"
+                  className="mx-auto block min-h-[200px] max-h-[52vh] w-full object-contain"
                 />
               </div>
 
-              <div className="mt-5 text-center max-w-xl">
-                <p id="cert-dialog-details" className="text-xs text-zinc-300 font-mono mb-2">
-                  {selectedCert.details}
+              <p
+                id="cert-dialog-details"
+                className="mt-5 max-w-[68ch] text-[13px] leading-relaxed text-muted"
+              >
+                {selectedCert.details}
+              </p>
+
+              <div className="mt-4 border-t border-line pt-3.5">
+                <p className="label">Skills</p>
+                <p className="mt-1.5 font-mono text-[10.5px] leading-relaxed text-fg">
+                  {selectedCert.skills.join(" / ")}
                 </p>
-                <div className="flex flex-wrap justify-center gap-1.5">
-                  {selectedCert.skills.map((s) => (
-                    <span key={s} className="px-2.5 py-1 rounded text-xs font-mono bg-zinc-900 border border-zinc-800 text-zinc-300">
-                      {s}
-                    </span>
-                  ))}
-                </div>
               </div>
             </div>
-          </motion.div>
+          </>
         )}
       </dialog>
     </section>
@@ -302,10 +333,10 @@ function CertImage({
       <div
         role="img"
         aria-label={`${cert.title} certificate preview unavailable`}
-        className={`${className} flex flex-col items-center justify-center gap-2 bg-zinc-950 text-zinc-400`}
+        className={`${className} flex flex-col items-center justify-center gap-2 bg-raised text-muted`}
       >
-        <Certificate size={24} />
-        <span className="font-mono text-xs">Preview unavailable</span>
+        <Certificate size={22} aria-hidden="true" />
+        <span className="font-mono text-[10px]">Preview unavailable</span>
       </div>
     );
   }
@@ -313,7 +344,7 @@ function CertImage({
   return (
     <img
       src={cert.image}
-      alt={cert.title}
+      alt={`${cert.title} certificate from ${cert.issuer}`}
       width={cert.width}
       height={cert.height}
       loading={loading}

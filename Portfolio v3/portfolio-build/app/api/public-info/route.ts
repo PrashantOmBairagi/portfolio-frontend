@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const res = await fetch("https://43.204.7.243/api/v1/public/info", {
+    const res = await fetch("https://aws.api.prashantbairagi.tech/core/api/v1/public/info", {
       headers: { Accept: "application/json" },
       cache: "no-store",
     });

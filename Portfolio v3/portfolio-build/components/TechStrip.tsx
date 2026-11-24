@@ -53,65 +53,55 @@ const TECH_ITEMS: TechItem[] = [
 
 export default function TechStrip() {
   return (
-    <section className="relative border-y border-zinc-800/80 bg-zinc-950/70 py-10 px-6 backdrop-blur-sm overflow-hidden">
-      {/* Background Micro Architecture Lines */}
-      <div className="absolute inset-0 pointer-events-none opacity-10">
-        <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#ff6b52" strokeWidth="1" strokeDasharray="4 8" />
-        </svg>
-      </div>
+    <section
+      aria-labelledby="stack-heading"
+      className="surface-paper py-7 sm:py-8"
+    >
+      <div className="shell">
+        <div className="flex flex-col gap-1 pb-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+          <h2 id="stack-heading" className="label">
+            Stack / Production
+          </h2>
+          <p className="label">08 tools · All proven in deployment</p>
+        </div>
 
-      <div className="relative mx-auto max-w-7xl">
-        <motion.div
+        <motion.ul
           initial={{ y: 12 }}
           whileInView={{ y: 0 }}
-          viewport={{ once: true, amount: 0.5 }}
-          transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-          className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8"
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          className="grid grid-cols-2 gap-px border-y border-line bg-line sm:grid-cols-4 lg:grid-cols-8"
         >
-          <div>
-            <h2 className="text-sm font-mono text-zinc-400 tracking-wider uppercase">
-              Things I use in production
-            </h2>
-          </div>
-          <div className="flex items-center gap-4 text-xs font-mono text-zinc-400">
-            <span className="flex items-center gap-1.5 text-zinc-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
-              All proven in deployment
-            </span>
-          </div>
-        </motion.div>
-
-        {/* Precision 8-Column Grid with Real Official Brand SVGs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
           {TECH_ITEMS.map((item, idx) => (
-            <motion.div
+            <li
               key={item.name}
-              initial={{ y: 12 }}
-              whileInView={{ y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: idx * 0.04, ease: [0.23, 1, 0.32, 1] }}
-              className="group relative flex flex-col items-center justify-center p-4 rounded-lg border border-zinc-800/80 bg-zinc-900/40 transition-all duration-200 hover:border-zinc-700 hover:bg-zinc-900/90 hover:-translate-y-0.5"
+              className="group bg-surface px-3 py-3 lg:px-2.5 xl:px-4"
             >
-              <div className="w-8 h-8 flex items-center justify-center mb-3 transition-transform duration-200 group-hover:scale-110">
+              <div className="flex items-center justify-between gap-2">
+                <span className="tabular font-mono text-[10px] leading-none text-muted">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
                 <img
                   src={item.iconPath}
                   alt={item.name}
-                  className="w-7 h-7 object-contain"
+                  width={24}
+                  height={24}
                   loading="lazy"
-                  width="28"
-                  height="28"
+                  className="h-6 w-6 shrink-0 object-contain brightness-0 opacity-60"
                 />
               </div>
-              <span className="text-xs font-semibold text-zinc-200 text-center tracking-tight mb-0.5">
-                {item.name}
-              </span>
-              <span className="text-xs font-mono text-zinc-400 text-center">
+
+              <p className="mt-3">
+                <span className="font-sans text-[13px] font-semibold leading-tight text-fg underline decoration-transparent decoration-2 underline-offset-2 transition-colors duration-150 group-hover:decoration-flag">
+                  {item.name}
+                </span>
+              </p>
+              <p className="mt-1 font-mono text-[10px] leading-snug text-muted">
                 {item.category}
-              </span>
-            </motion.div>
+              </p>
+            </li>
           ))}
-        </div>
+        </motion.ul>
       </div>
     </section>
   );
