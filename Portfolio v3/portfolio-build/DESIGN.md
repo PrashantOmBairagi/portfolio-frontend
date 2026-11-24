@@ -80,16 +80,24 @@ Surface map — do not swap:
 - Radius scale: inputs 2px, panels 6px, images 4px. Pills only for status tags.
   No `rounded-2xl`, no `rounded-3xl`, no large pill CTAs.
 - Hairlines do the work. Borders 1px `border-line`; one heavier rule where hierarchy
-  demands it. No shadows except a single functional `shadow-[0_20px_60px_rgba(0,0,0,0.35)]`
-  on the floating console, if needed. No glow, no glass, no backdrop blur.
+  demands it. No shadows except the console's single functional upward shadow
+  `shadow-[0_-20px_60px_rgba(0,0,0,0.45)]`. No glow, no glass, no backdrop blur.
 - Backgrounds are flat. No blobs, no grid overlays, no grain layers, no vignettes.
+  One exception: the hero's single `.hero-aura` radial light. Nothing else glows.
 
 ## Components
 
-- **Hero**: asymmetric 7/5. Left = magazine masthead (mono meta rail, serif headline,
-  one physical action). Right = live API console, styled like a service terminal,
-  not a macOS window (no traffic-light dots). Console uses `bg-panel`, hairlines,
-  yellow SEND and status. Keep the real API interaction working.
+- **Hero**: centred magazine masthead. Mono meta rail, one serif statement headline,
+  then the portrait as the dominant element: a `bg-flag` disc behind the cutout,
+  bottom-flush with the rail on desktop. Above `lg` the figure divides two
+  annotations at the lower corners: left = bio + socials, right = primary CTA,
+  résumé, updated. Below `lg`, those annotations stack beneath the portrait with
+  the primary action first.
+  The live API console is a compact bottom rail (`Live API` / `Schema` / `Send`)
+  that expands upward, styled like a service terminal (no traffic-light dots).
+  Preserve tabs, JSON highlight, schema image, loading/error/success states, and
+  Escape-to-close with focus return. The disc sits behind the subject, never over
+  the face.
 - **TechStrip**: a specimen shelf, not 8 identical cards. Single horizontal manifest
   with hairline dividers on paper; numbers `01–08`; official SVG marks at 24px;
   name in sans, category in mono. Hover = yellow underline, nothing moves.
@@ -138,7 +146,8 @@ Surface map — do not swap:
 
 ## Anti-slop checklist (agents must self-audit)
 
-- [ ] No glassmorphism, gradients, glow, blobs, grid overlays, or decorative layers
+- [ ] No glassmorphism, blobs, grid overlays, or decorative layers; the hero aura
+      is the only gradient
 - [ ] No 3-card feature grid, no identical card sizing across content types
 - [ ] No purple/indigo/coral/sky accents; only canvas / paper / flag / danger
 - [ ] No raw hex, no Tailwind `zinc-*`, `slate-*`, `emerald-*`, `amber-*`, `white/*`

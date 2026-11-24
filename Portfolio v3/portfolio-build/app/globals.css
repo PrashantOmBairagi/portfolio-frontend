@@ -217,6 +217,53 @@
     height: 7px;
     background-color: var(--flag);
   }
+
+  /* The hero figure is capped so the flanking annotations always clear the disc. */
+  @media (min-width: 1024px) {
+    .hero-figure {
+      max-height: min(64vh, 48vw, 40rem);
+    }
+  }
+
+  /* One restrained light source in the hero. Nothing else in the page glows. */
+  .hero-aura {
+    background:
+      radial-gradient(
+        42% 46% at 50% 58%,
+        rgba(239, 201, 0, 0.1) 0%,
+        rgba(239, 201, 0, 0.02) 48%,
+        transparent 72%
+      ),
+      radial-gradient(
+        30% 34% at 50% 48%,
+        rgba(245, 243, 239, 0.045) 0%,
+        transparent 70%
+      );
+  }
+
+  @media (max-width: 1023px) {
+    .hero-aura {
+      background: radial-gradient(
+        66% 30% at 50% 70%,
+        rgba(239, 201, 0, 0.1) 0%,
+        rgba(239, 201, 0, 0.02) 48%,
+        transparent 74%
+      );
+    }
+  }
+
+  @keyframes console-in {
+    from {
+      transform: translateY(10px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .console-panel:not([hidden]) {
+    animation: console-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 /* Native dialog backdrop for the certificate lightbox. */
