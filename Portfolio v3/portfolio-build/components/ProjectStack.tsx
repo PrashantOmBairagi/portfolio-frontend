@@ -100,6 +100,7 @@ const PROJECTS: Project[] = [
       "Swagger UI",
     ],
     links: [
+      { label: "kharchapani.live", href: "https://www.kharchapani.live", icon: "demo" },
       { label: "Swagger UI", href: "https://43.204.7.243/swagger-ui/index.html", icon: "docs" },
       { label: "GitHub", href: "https://github.com/PrashantOmBairagi/kharcha-pani", icon: "github" },
     ],
