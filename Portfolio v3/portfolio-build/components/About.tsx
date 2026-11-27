@@ -1,12 +1,9 @@
-"use client";
-
-import { motion } from "motion/react";
 import {
   Broadcast,
   GraduationCap,
   MapPin,
-  type Icon,
-} from "@phosphor-icons/react";
+} from "@phosphor-icons/react/dist/ssr";
+import type { Icon } from "@phosphor-icons/react";
 
 const SUKTI_DEVANAGARI =
   "\u0909\u0926\u094D\u092F\u092E\u0903 \u0938\u093E\u0939\u0938\u0902 \u0927\u0948\u0930\u094D\u092F\u0902 \u092C\u0941\u0926\u094D\u0927\u093F\u0903 \u0936\u0915\u094D\u0924\u093F\u0903 \u092A\u0930\u093E\u0915\u094D\u0930\u092E\u0903 \u0964 \u0937\u0921\u0947\u0924\u0947 \u092F\u0924\u094D\u0930 \u0935\u0930\u094D\u0924\u0928\u094D\u0924\u0947 \u0924\u0924\u094D\u0930 \u0926\u0947\u0935\u0903 \u0938\u0939\u093E\u092F\u0915\u0903 \u0965";
@@ -47,63 +44,43 @@ export default function About() {
       <div className="shell">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Identity and facts */}
-          <motion.div
-            initial={{ y: 16 }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5"
-          >
-            <p className="label">Approach / Hardware → Backend</p>
+          <div className="lg:col-span-5">
             <h2
               id="about-heading"
-              className="display mt-5 text-[2.5rem] text-fg sm:text-[3rem] lg:text-[3.5rem]"
+              className="display text-[2.5rem] text-fg sm:text-[3rem] lg:text-[3.5rem]"
             >
-              Hardware brain, <em>server-side heart.</em>
+              Hardware brain, server-side heart.
             </h2>
 
             <dl className="mt-10 border-t border-line">
               {FACTS.map(({ label, value, year, icon: FactIcon }) => (
-                <div
-                  key={label}
-                  className="flex items-start gap-3 border-b border-line py-4"
-                >
-                  <FactIcon
-                    size={16}
-                    weight="regular"
-                    aria-hidden="true"
-                    className="mt-[3px] shrink-0 text-muted"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <dt className="label">{label}</dt>
-                    <dd className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                      <span className="font-sans text-[13.5px] leading-snug text-fg">
-                        {value}
+                <div key={label} className="border-b border-line py-4">
+                  <dt className="flex items-center gap-3">
+                    <FactIcon
+                      size={16}
+                      weight="regular"
+                      aria-hidden="true"
+                      className="shrink-0 text-muted"
+                    />
+                    <span className="label">{label}</span>
+                  </dt>
+                  <dd className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pl-7">
+                    <span className="font-sans text-[13.5px] leading-snug text-fg">
+                      {value}
+                    </span>
+                    {year && (
+                      <span className="tabular font-mono text-[10px] text-muted">
+                        {year}
                       </span>
-                      {year && (
-                        <span className="tabular font-mono text-[10px] text-muted">
-                          {year}
-                        </span>
-                      )}
-                    </dd>
-                  </div>
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
-          </motion.div>
+          </div>
 
           {/* Narrative */}
-          <motion.div
-            initial={{ y: 16 }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{
-              duration: 0.4,
-              delay: 0.08,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="lg:col-span-7"
-          >
+          <div className="lg:col-span-7">
             <div className="max-w-[62ch] space-y-6 font-sans text-[16px] leading-[1.75] text-muted sm:text-[17px] sm:leading-[1.8]">
               <p>
                 <span className="text-fg">
@@ -130,25 +107,19 @@ export default function About() {
                   Kharcha Pani
                 </strong>{" "}
                 is a containerized Spring Boot service on AWS EC2 that handles
-                daily expenses for 40+ real Android clients. It has been running
+                daily expenses for 40+ active Android clients. It has been running
                 for months. I built it, deployed it, and now I maintain it. That
                 cycle of{" "}
                 <span className="text-fg">build, ship, learn, repeat</span> is how
                 I grow.
               </p>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 
       {/* Full-bleed sukti slip */}
-      <motion.div
-        initial={{ y: 12 }}
-        whileInView={{ y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-16 bg-flag text-flag-ink sm:mt-20"
-      >
+      <div className="mt-16 bg-flag text-flag-ink sm:mt-20">
         <div className="shell py-12 sm:py-16">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
             <p className="font-mono text-[10px] font-medium uppercase leading-relaxed tracking-[0.16em] text-flag-ink md:col-span-3">
@@ -166,7 +137,7 @@ export default function About() {
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

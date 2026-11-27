@@ -15,52 +15,54 @@
    --------------------------------------------------------------------------- */
 
 :root {
-  --surface: #08090b;
-  --panel: #0d0e12;
-  --raised: #15161b;
-  --fg: #f5f3ef;
-  --muted: #a7a49b;
-  --line: #26272c;
-  --line-strong: #3c3d43;
-  --flag: #efc900;
-  --flag-text: #efc900;
+  --surface: #ffffff;
+  --panel: #f4f5f7;
+  --raised: #e9ecf0;
+  --fg: #090b0f;
+  --muted: #4b5260;
+  --line: #d6dbe3;
+  --line-strong: #9ca3af;
+  --flag: #ffc900;
+  --flag-text: #7a5c00;
   --flag-ink: #08090b;
-  --danger: #ff8a7a;
-  --focus: #efc900;
-  color-scheme: dark;
+  --danger: #c0392b;
+  --focus: #ffc900;
+  color-scheme: light;
 }
 
+/* Primary surface — crisp white. Hero, Projects, About, Contact, Footer. */
 .surface-canvas {
-  --surface: #08090b;
-  --panel: #0d0e12;
-  --raised: #15161b;
-  --fg: #f5f3ef;
-  --muted: #a7a49b;
-  --line: #26272c;
-  --line-strong: #3c3d43;
-  --flag: #efc900;
-  --flag-text: #efc900;
+  --surface: #ffffff;
+  --panel: #f4f5f7;
+  --raised: #e9ecf0;
+  --fg: #090b0f;
+  --muted: #4b5260;
+  --line: #d6dbe3;
+  --line-strong: #9ca3af;
+  --flag: #ffc900;
+  --flag-text: #7a5c00;
   --flag-ink: #08090b;
-  --danger: #ff8a7a;
-  --focus: #efc900;
-  color-scheme: dark;
+  --danger: #c0392b;
+  --focus: #ffc900;
+  color-scheme: light;
   background-color: var(--surface);
   color: var(--fg);
 }
 
+/* Secondary surface — cool architectural grey. TechStrip, Skills, Certifications. */
 .surface-paper {
-  --surface: #f5f3ef;
-  --panel: #efece4;
-  --raised: #e8e4da;
-  --fg: #08090b;
-  --muted: #5a5851;
-  --line: #d9d4c8;
-  --line-strong: #b8b2a3;
-  --flag: #efc900;
-  --flag-text: #6e5c00;
+  --surface: #f4f5f7;
+  --panel: #ffffff;
+  --raised: #e9ecf0;
+  --fg: #090b0f;
+  --muted: #4b5260;
+  --line: #d1d6df;
+  --line-strong: #9ca3af;
+  --flag: #ffc900;
+  --flag-text: #7a5c00;
   --flag-ink: #08090b;
-  --danger: #9e2b1f;
-  --focus: #08090b;
+  --danger: #c0392b;
+  --focus: #ffc900;
   color-scheme: light;
   background-color: var(--surface);
   color: var(--fg);
@@ -72,15 +74,25 @@
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
   --font-devanagari: var(--font-noto-serif-devanagari), "Noto Serif Devanagari", serif;
 
-  --color-canvas: #08090b;
-  --color-paper: #f5f3ef;
-  --color-flag: #efc900;
+  --color-canvas: #ffffff;
+  --color-paper: #f6f7f9;
+  --color-flag: #ffc900;
 
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --radius-input: 2px;
-  --radius-panel: 6px;
-  --radius-plate: 4px;
+  /* Radius scale — user requirement: buttons pill, inputs ~10px, panels 12-16px, images 12-20px */
+  --radius-input: 10px;
+  --radius-panel: 14px;
+  --radius-plate: 16px;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+
+  /* Tailwind aliases for radius tokens */
+  --radius-sm: 4px;
+  --radius-md: var(--radius-input);
+  --radius-lg: var(--radius-panel);
+  --radius-xl: var(--radius-plate);
+  --radius-full: var(--radius-pill);
 }
 
 @theme inline {
@@ -108,13 +120,13 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    background-color: #08090b;
+    background-color: #ffffff;
   }
 
   body {
     margin: 0;
-    background-color: #08090b;
-    color: #f5f3ef;
+    background-color: #ffffff;
+    color: #0d0e12;
     font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
     font-size: 16px;
     line-height: 1.6;
@@ -124,9 +136,9 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif, Georgia, serif);
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-family: var(--font-serif, ui-sans-serif, system-ui, sans-serif);
+    font-weight: 700;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
@@ -144,14 +156,13 @@
   }
 
   ::selection {
-    background-color: #efc900;
+    background-color: var(--flag);
     color: #08090b;
   }
 
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 3px;
-    border-radius: 0;
   }
 
   ::-webkit-scrollbar {
@@ -159,13 +170,13 @@
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #08090b;
+    background: #f6f7f9;
   }
   ::-webkit-scrollbar-thumb {
-    background: #3c3d43;
+    background: #c5cbd3;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #6b6c73;
+    background: #949ba6;
   }
 }
 
@@ -187,17 +198,17 @@
     font-family: var(--font-mono, monospace);
     font-size: 10px;
     line-height: 1.5;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--muted);
     font-weight: 500;
   }
 
   .display {
-    font-family: var(--font-serif, Georgia, serif);
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    line-height: 1.02;
+    font-family: var(--font-serif, ui-sans-serif, system-ui, sans-serif);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
   }
 
   .underline-flag {
@@ -218,37 +229,115 @@
     background-color: var(--flag);
   }
 
+  /* Radius token utilities */
+  .rounded-input  { border-radius: var(--radius-input); }
+  .rounded-panel  { border-radius: var(--radius-panel); }
+  .rounded-plate  { border-radius: var(--radius-plate); }
+  .rounded-card   { border-radius: var(--radius-card);  }
+  .rounded-pill   { border-radius: var(--radius-pill);  }
+
+  /* Shared geometry: every button is a 44px pill, no sharp CTA corners. */
+  .btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-pill);
+    padding: 0 18px;
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    text-transform: uppercase;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .btn-primary {
+    border-color: var(--flag);
+    background-color: var(--flag);
+    color: var(--flag-ink);
+  }
+
+  .btn-primary:hover {
+    background-color: color-mix(in srgb, var(--flag) 86%, var(--surface));
+    border-color: color-mix(in srgb, var(--flag) 86%, var(--surface));
+  }
+
+  .btn-secondary {
+    border-color: var(--line);
+    background-color: transparent;
+    color: var(--muted);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--flag);
+    color: var(--fg);
+  }
+
+  .btn-sm {
+    padding-inline: 14px;
+    font-size: 10px;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 5px 11px;
+    font-family: var(--font-mono, monospace);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--muted);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 48px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-input);
+    background-color: var(--panel);
+    padding: 12px 14px;
+    color: var(--fg);
+    font-family: var(--font-sans, sans-serif);
+    font-size: 15px;
+    line-height: 1.5;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .field::placeholder {
+    color: color-mix(in srgb, var(--muted) 72%, transparent);
+  }
+
+  .field:focus {
+    border-color: var(--flag);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  textarea.field {
+    min-height: 140px;
+  }
+
   /* The hero figure is capped so the flanking annotations always clear the disc. */
   @media (min-width: 1024px) {
     .hero-figure {
       max-height: min(64vh, 48vw, 40rem);
-    }
-  }
-
-  /* One restrained light source in the hero. Nothing else in the page glows. */
-  .hero-aura {
-    background:
-      radial-gradient(
-        42% 46% at 50% 58%,
-        rgba(239, 201, 0, 0.1) 0%,
-        rgba(239, 201, 0, 0.02) 48%,
-        transparent 72%
-      ),
-      radial-gradient(
-        30% 34% at 50% 48%,
-        rgba(245, 243, 239, 0.045) 0%,
-        transparent 70%
-      );
-  }
-
-  @media (max-width: 1023px) {
-    .hero-aura {
-      background: radial-gradient(
-        66% 30% at 50% 70%,
-        rgba(239, 201, 0, 0.1) 0%,
-        rgba(239, 201, 0, 0.02) 48%,
-        transparent 74%
-      );
     }
   }
 
@@ -268,7 +357,7 @@
 
 /* Native dialog backdrop for the certificate lightbox. */
 .cert-dialog::backdrop {
-  background: rgba(8, 9, 11, 0.82);
+  background: rgba(13, 14, 18, 0.72);
 }
 
 @media (prefers-reduced-motion: reduce) {

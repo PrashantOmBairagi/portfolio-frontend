@@ -34,19 +34,18 @@ export default function Footer() {
       <div className="shell py-16 md:py-20">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="label flex items-center gap-2">
-              <span className="tick" aria-hidden="true" />
-              End of document
-            </p>
-            <p className="display mt-4 text-[clamp(2.5rem,6vw,4.25rem)] italic text-fg">
-              Build. Ship. Learn. Repeat.
+            <p className="display text-[clamp(2.25rem,5vw,3.75rem)] text-fg">
+              Built, shipped, and maintained.
+              <span className="mt-2 block text-[0.55em] font-semibold text-muted">
+                Kharcha Pani in Alpha Production.
+              </span>
             </p>
           </div>
 
           <p className="font-mono text-[10px] uppercase leading-relaxed tracking-[0.16em] text-muted md:text-right">
             Java / Spring Boot / AWS
             <br />
-            Jabalpur, IN &middot; IST
+            Jabalpur, IN / IST
           </p>
         </div>
 
@@ -86,7 +85,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-[2px] border border-line px-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition-colors duration-150 hover:border-flag hover:text-fg"
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-input border border-line px-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition-colors duration-150 hover:border-flag hover:text-fg"
           >
             <span>Back to top</span>
             <ArrowUp size={14} aria-hidden="true" />

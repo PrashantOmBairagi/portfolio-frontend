@@ -1,7 +1,3 @@
-"use client";
-
-import { motion } from "motion/react";
-
 interface TechItem {
   name: string;
   category: string;
@@ -55,53 +51,48 @@ export default function TechStrip() {
   return (
     <section
       aria-labelledby="stack-heading"
-      className="surface-paper py-7 sm:py-8"
+      className="surface-paper border-y border-line py-12 sm:py-14"
     >
       <div className="shell">
-        <div className="flex flex-col gap-1 pb-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-          <h2 id="stack-heading" className="label">
-            Stack / Production
-          </h2>
-          <p className="label">08 tools · All proven in deployment</p>
-        </div>
-
-        <motion.ul
-          initial={{ y: 12 }}
-          whileInView={{ y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          className="grid grid-cols-2 gap-px border-y border-line bg-line sm:grid-cols-4 lg:grid-cols-8"
-        >
-          {TECH_ITEMS.map((item, idx) => (
-            <li
-              key={item.name}
-              className="group bg-surface px-3 py-3 lg:px-2.5 xl:px-4"
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-3">
+            <h2
+              id="stack-heading"
+              className="font-serif text-[1.6rem] font-bold leading-tight tracking-[-0.02em] text-fg"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="tabular font-mono text-[10px] leading-none text-muted">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
+              Core Stack
+            </h2>
+            <p className="mt-1.5 max-w-[26ch] text-[13.5px] leading-relaxed text-muted">
+              Eight technologies running across my deployed services.
+            </p>
+          </div>
+
+          <ul className="grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-4 lg:col-span-9">
+            {TECH_ITEMS.map((item) => (
+              <li
+                key={item.name}
+                className="group flex items-center gap-3.5"
+              >
                 <img
                   src={item.iconPath}
-                  alt={item.name}
-                  width={24}
-                  height={24}
+                  alt=""
+                  width={28}
+                  height={28}
                   loading="lazy"
-                  className="h-6 w-6 shrink-0 object-contain brightness-0 opacity-60"
+                  className="h-7 w-7 shrink-0 object-contain"
                 />
-              </div>
-
-              <p className="mt-3">
-                <span className="font-sans text-[13px] font-semibold leading-tight text-fg underline decoration-transparent decoration-2 underline-offset-2 transition-colors duration-150 group-hover:decoration-flag">
-                  {item.name}
-                </span>
-              </p>
-              <p className="mt-1 font-mono text-[10px] leading-snug text-muted">
-                {item.category}
-              </p>
-            </li>
-          ))}
-        </motion.ul>
+                <div className="min-w-0">
+                  <p className="font-sans text-[14px] font-semibold leading-tight text-fg underline decoration-transparent decoration-2 underline-offset-4 transition-colors duration-150 group-hover:decoration-flag">
+                    {item.name}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[10.5px] leading-snug text-muted">
+                    {item.category}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

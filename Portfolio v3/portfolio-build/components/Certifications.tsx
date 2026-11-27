@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowUpRight,
   Certificate,
   CloudCheck,
   Cpu,
@@ -161,13 +160,12 @@ export default function Certifications() {
       <div className="shell">
         <header className="flex flex-col gap-5 pb-8 md:flex-row md:items-end md:justify-between md:gap-12">
           <div>
-            <p className="label">PROOF / COURSES</p>
-            <h2 className="mt-3 font-serif text-[2.1rem] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[2.75rem]">
+            <h2 className="font-serif text-[2.1rem] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[2.75rem]">
               Courses I finished.
             </h2>
           </div>
           <p className="font-mono text-[10.5px] leading-relaxed text-muted md:text-right">
-            Six credentials · 2024–2026
+            Six credentials / 2024–2026
           </p>
         </header>
 
@@ -177,17 +175,17 @@ export default function Certifications() {
 
             return (
               <li key={cert.id} className="group">
-                <div className="grid grid-cols-[96px_1fr] items-start gap-x-4 gap-y-3 py-5 sm:grid-cols-[112px_1fr] sm:gap-x-5 sm:py-6 lg:grid-cols-12 lg:items-center lg:gap-x-6 lg:gap-y-0">
+                <div className="grid grid-cols-[112px_1fr] items-start gap-x-4 gap-y-3 py-5 sm:grid-cols-[128px_1fr] sm:gap-x-5 sm:py-6 lg:grid-cols-12 lg:items-center lg:gap-x-6 lg:gap-y-0">
                   {/* Thumbnail opens the document */}
                   <button
                     type="button"
                     onClick={(event) => openCert(cert, event.currentTarget)}
-                    className="h-16 w-24 self-start overflow-hidden rounded-[2px] border border-line bg-raised transition-colors duration-150 group-hover:border-line-strong lg:col-span-2 lg:self-center"
+                    className="h-[76px] w-28 self-start overflow-hidden rounded-input border border-line-strong bg-surface p-1 transition-colors duration-150 group-hover:border-flag sm:h-[88px] sm:w-32 lg:col-span-2 lg:self-center"
                     aria-label={`View ${cert.title} certificate`}
                   >
                     <CertImage
                       cert={cert}
-                      className="h-full w-full object-cover object-center grayscale"
+                      className="h-full w-full object-cover object-top"
                     />
                   </button>
 
@@ -198,15 +196,23 @@ export default function Certifications() {
                     <p className="mt-1 font-mono text-[10.5px] leading-relaxed text-muted lg:hidden">
                       {cert.issuer}
                     </p>
-                    <div className="mt-1.5 flex items-center gap-2 lg:hidden">
+                    <div className="mt-1.5 flex min-h-11 items-center gap-2 lg:hidden">
                       <StatusMark verified={verified} />
                       <span
-                        className={`font-mono text-[10px] leading-snug ${
+                        className={`min-w-0 font-mono text-[10px] leading-snug ${
                           verified ? "text-fg" : "text-muted"
                         }`}
                       >
                         {cert.status}
                       </span>
+                      <button
+                        type="button"
+                        onClick={(event) => openCert(cert, event.currentTarget)}
+                        className="ml-auto inline-flex min-h-11 min-w-11 shrink-0 items-center justify-end font-mono text-[10px] uppercase tracking-[0.12em] text-muted transition-colors duration-150 hover:text-fg"
+                        aria-label={`View ${cert.title} certificate`}
+                      >
+                        <span>View</span>
+                      </button>
                     </div>
                   </div>
 
@@ -225,15 +231,14 @@ export default function Certifications() {
                     </span>
                   </div>
 
-                  <div className="col-start-2 lg:col-span-1 lg:col-start-auto lg:justify-self-end">
+                  <div className="hidden lg:col-span-1 lg:col-start-auto lg:block lg:justify-self-end">
                     <button
                       type="button"
                       onClick={(event) => openCert(cert, event.currentTarget)}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-muted transition-colors duration-150 hover:text-fg group-hover:text-fg group-hover:underline group-hover:decoration-flag group-hover:decoration-1 group-hover:underline-offset-4"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-muted transition-colors duration-150 hover:text-fg group-hover:text-fg group-hover:underline group-hover:decoration-flag group-hover:decoration-1 group-hover:underline-offset-4"
                       aria-label={`View ${cert.title} certificate`}
                     >
                       <span>View</span>
-                      <ArrowUpRight size={13} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -250,7 +255,7 @@ export default function Certifications() {
         onClick={handleDialogClick}
         aria-labelledby={selectedCert ? "cert-dialog-title" : undefined}
         aria-describedby={selectedCert ? "cert-dialog-details" : undefined}
-        className="cert-dialog fixed inset-0 z-50 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-[6px] border border-line-strong bg-surface p-0 text-fg"
+        className="cert-dialog fixed inset-0 z-50 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-panel border border-line-strong bg-surface p-0 text-fg"
       >
         {selectedCert && SelectedIcon && (
           <>
@@ -259,7 +264,7 @@ export default function Certifications() {
             <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-surface px-5 py-4 sm:px-6">
               <div className="flex min-w-0 items-start gap-3">
                 <span
-                  className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-line bg-raised text-fg"
+                  className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-input border border-line bg-raised text-fg"
                   aria-hidden="true"
                 >
                   <SelectedIcon size={15} />
@@ -280,7 +285,7 @@ export default function Certifications() {
               <button
                 type="button"
                 onClick={closeCert}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[2px] border border-line text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-input border border-line text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg"
                 aria-label="Close certificate preview"
               >
                 <X size={16} aria-hidden="true" />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring } from "motion/react";
+import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { DownloadSimple, List, X } from "@phosphor-icons/react";
 
 const NAV_LINKS = [
@@ -18,12 +18,14 @@ export default function Nav() {
   const [activeSection, setActiveSection] = useState<string>("");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
+  const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
+  const springProgress = useSpring(scrollYProgress, {
     stiffness: 100,
     damping: 30,
     restDelta: 0.001,
   });
+  const progress = reduceMotion ? scrollYProgress : springProgress;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -86,15 +88,19 @@ export default function Nav() {
   }, []);
 
   const resumeClasses =
-    "min-h-11 items-center justify-center gap-2 rounded-[2px] border border-line px-3.5 font-sans text-[12px] font-medium text-fg transition-colors duration-150 hover:border-flag";
+    "btn btn-secondary px-4 font-sans text-[12px] font-medium normal-case tracking-normal";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <motion.div
-        style={{ scaleX }}
-        className="absolute inset-x-0 top-0 z-[60] h-[2px] origin-left bg-flag"
+      <div
+        className="absolute inset-x-0 top-0 z-[60] h-[2px] bg-line"
         aria-hidden="true"
-      />
+      >
+        <motion.div
+          style={{ scaleX: progress }}
+          className="h-full origin-left bg-flag"
+        />
+      </div>
 
       <div
         className={`border-b transition-colors duration-150 ${
@@ -108,10 +114,10 @@ export default function Nav() {
           <a
             href="#main"
             className="inline-flex min-h-11 shrink-0 items-center"
-            aria-label="Prashant Bairagi, back to top"
+            aria-label="Prashant Bairagi, Java / Backend, back to top"
           >
-            <span className="flex flex-col justify-center">
-              <span className="font-sans text-[13px] font-semibold uppercase leading-none tracking-[0.12em] text-fg">
+            <span className="flex flex-col items-start justify-center">
+              <span className="bg-flag px-1.5 py-0.5 font-sans text-[13px] font-bold uppercase leading-none tracking-[0.12em] text-flag-ink">
                 Prashant Bairagi
               </span>
               <span className="mt-1 hidden font-mono text-[9px] font-medium uppercase leading-none tracking-[0.18em] text-muted sm:block">
@@ -146,17 +152,10 @@ export default function Nav() {
           </ul>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <span className="hidden items-center gap-2 lg:inline-flex">
+            <span className="tag hidden lg:inline-flex">
               <span className="tick" aria-hidden="true" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-                Open to backend roles
-              </span>
+              <span>Open to backend roles</span>
             </span>
-
-            <span
-              className="hidden h-4 w-px bg-line lg:block"
-              aria-hidden="true"
-            />
 
             <a
               href="/assets/resume.pdf"
@@ -172,7 +171,7 @@ export default function Nav() {
               ref={menuButtonRef}
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[2px] border border-line text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg md:hidden"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-navigation"

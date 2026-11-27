@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "motion/react";
 import {
   ArrowUpRight,
   Check,
@@ -23,10 +22,8 @@ const SOCIAL_LINKS = [
 
 function fieldClasses(hasError: boolean) {
   return [
-    "w-full min-h-11 rounded-none border-b bg-transparent px-0 py-3",
-    "text-base text-fg placeholder:text-muted/60 md:text-[15px]",
-    "transition-colors duration-150 focus:border-flag",
-    hasError ? "border-danger" : "border-line",
+    "field",
+    hasError ? "border-danger" : "",
   ].join(" ");
 }
 
@@ -136,12 +133,7 @@ export default function Contact() {
       className="surface-canvas relative border-t border-line py-32"
     >
       <div className="shell">
-        <div className="flex items-center gap-4">
-          <p className="label whitespace-nowrap">Contact / Open</p>
-          <span className="h-0 flex-1 border-t border-line" aria-hidden="true" />
-        </div>
-
-        <div className="mt-7 grid gap-6 lg:grid-cols-12 lg:items-end">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <h2
             id="contact-title"
             className="display text-5xl text-fg sm:text-6xl lg:col-span-7 lg:text-7xl"
@@ -156,13 +148,7 @@ export default function Contact() {
 
         <div className="mt-16 grid gap-16 lg:grid-cols-12 lg:gap-12 xl:gap-20">
           {/* Left — correspondence details */}
-          <motion.div
-            initial={{ y: 16 }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5"
-          >
+          <div className="lg:col-span-5">
             <p className="label">Email</p>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
               <a
@@ -174,7 +160,7 @@ export default function Contact() {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-[2px] border border-line px-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-input border border-line px-3 font-mono text-[10px] uppercase tracking-[0.14em] text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg"
               >
                 {copiedEmail ? (
                   <Check size={13} aria-hidden="true" />
@@ -229,22 +215,16 @@ export default function Contact() {
             <a
               href="/assets/resume.pdf"
               download="Prashant_Bairagi_Resume.pdf"
-              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-line px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-fg transition-colors duration-150 hover:border-line-strong"
+              className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-input border border-line px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-fg transition-colors duration-150 hover:border-line-strong"
             >
               <DownloadSimple size={14} aria-hidden="true" />
               <span>Download resume</span>
               <span className="text-muted">PDF</span>
             </a>
-          </motion.div>
+          </div>
 
           {/* Right — typed correspondence sheet */}
-          <motion.div
-            initial={{ y: 16 }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7"
-          >
+          <div className="lg:col-span-7">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-line-strong pt-4">
               <p id="contact-form-title" className="label text-fg">
                 Send a message
@@ -268,7 +248,7 @@ export default function Contact() {
                 <button
                   type="button"
                   onClick={() => setStatus("idle")}
-                  className="mt-6 inline-flex min-h-11 items-center justify-center rounded-[2px] border border-line px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-fg transition-colors duration-150 hover:border-line-strong"
+                  className="mt-6 inline-flex min-h-11 items-center justify-center rounded-input border border-line px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-fg transition-colors duration-150 hover:border-line-strong"
                 >
                   Send another
                 </button>
@@ -294,7 +274,7 @@ export default function Contact() {
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                   <a
                     href={mailtoUrl}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[2px] bg-flag px-4 font-sans text-[13px] font-semibold text-flag-ink transition-colors duration-150 hover:bg-flag/90 sm:w-auto"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-pill bg-flag px-4 font-sans text-[13px] font-semibold text-flag-ink transition-colors duration-150 hover:bg-flag/90 sm:w-auto"
                   >
                     <EnvelopeSimple size={15} weight="bold" aria-hidden="true" />
                     <span>Open email client</span>
@@ -302,7 +282,7 @@ export default function Contact() {
                   <button
                     type="button"
                     onClick={() => setStatus("idle")}
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-[2px] border border-line px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-fg transition-colors duration-150 hover:border-line-strong sm:w-auto"
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-input border border-line px-4 font-mono text-[11px] uppercase tracking-[0.16em] text-fg transition-colors duration-150 hover:border-line-strong sm:w-auto"
                   >
                     Back to form
                   </button>
@@ -475,7 +455,7 @@ export default function Contact() {
                 <button
                   type="submit"
                   disabled={status === "loading"}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-[2px] bg-flag px-5 py-3 font-sans text-[13px] font-semibold text-flag-ink transition-colors duration-150 hover:bg-flag/90 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-pill bg-flag px-5 py-3 font-sans text-[14px] font-semibold text-flag-ink transition-colors duration-150 hover:bg-flag/90 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {status === "loading" ? (
                     <>
@@ -491,7 +471,7 @@ export default function Contact() {
                 </button>
               </form>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

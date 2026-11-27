@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import {
   Archivo,
   IBM_Plex_Mono,
-  Newsreader,
+  Space_Grotesk,
   Noto_Serif_Devanagari,
 } from "next/font/google";
 import MotionProvider from "@/components/MotionProvider";
@@ -11,35 +11,35 @@ import "./globals.css";
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const newsreader = Newsreader({
+const spaceGrotesk = Space_Grotesk({
   variable: "--font-newsreader",
   subsets: ["latin"],
-  weight: ["400", "500"],
-  style: ["normal", "italic"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
 const notoSerifDevanagari = Noto_Serif_Devanagari({
   variable: "--font-noto-serif-devanagari",
   subsets: ["devanagari"],
-  weight: "400",
+  weight: ["400", "600"],
   display: "swap",
   preload: false,
 });
 
 export const viewport: Viewport = {
-  themeColor: "#08090B",
-  colorScheme: "dark light",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export const metadata: Metadata = {
@@ -162,7 +162,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${newsreader.variable} ${plexMono.variable} ${notoSerifDevanagari.variable}`}
+      className={`${archivo.variable} ${spaceGrotesk.variable} ${plexMono.variable} ${notoSerifDevanagari.variable}`}
     >
       <body className="antialiased">
         <script

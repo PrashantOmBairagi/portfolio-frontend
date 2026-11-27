@@ -56,10 +56,10 @@ const PROJECTS: Project[] = [
     image: "/assets/kharcha_pani_logo.jpg",
     imageAlt: "Kharcha Pani Production Logo",
     metrics: [
-      { label: "Active Users", value: "40+", provenance: "Internal user registry · Verified Q3 2026" },
-      { label: "REST Endpoints", value: "12+", provenance: "OpenAPI / Swagger spec · Tested" },
-      { label: "Auth", value: "Stateless JWT", provenance: "HMAC-SHA256 · Bearer tokens" },
-      { label: "Hosting", value: "AWS EC2", provenance: "ap-south-1 · Dockerized" },
+      { label: "Active Users", value: "40+", provenance: "Internal user registry / Verified Q3 2026" },
+      { label: "REST Endpoints", value: "12+", provenance: "OpenAPI / Swagger spec / Tested" },
+      { label: "Auth", value: "Stateless JWT", provenance: "HMAC-SHA256 / Bearer tokens" },
+      { label: "Hosting", value: "AWS EC2", provenance: "ap-south-1 / Dockerized" },
     ],
     problem:
       "Most finance trackers are just frontend wrappers around third-party APIs. I wanted to own the whole backend: auth, database, validation, deployment.",
@@ -117,10 +117,10 @@ const PROJECTS: Project[] = [
     image: "/assets/contact-api.png",
     imageAlt: "Portfolio Contact API Architecture",
     metrics: [
-      { label: "Email", value: "Spring SMTP", provenance: "TLS port 587 · Async dispatch" },
-      { label: "Database", value: "Neon PostgreSQL", provenance: "Serverless pool · SSL verify-full" },
-      { label: "Health Check", value: "/actuator", provenance: "Spring Boot Actuator · Live probe" },
-      { label: "Hosting", value: "Render / AWS", provenance: "Docker container · Auto-restart" },
+      { label: "Email", value: "Spring SMTP", provenance: "TLS port 587 / Async dispatch" },
+      { label: "Database", value: "Neon PostgreSQL", provenance: "Serverless pool / SSL verify-full" },
+      { label: "Health Check", value: "/actuator", provenance: "Spring Boot Actuator / Live probe" },
+      { label: "Hosting", value: "Render / AWS", provenance: "Docker container / Auto-restart" },
     ],
     problem:
       "Third-party form services give you zero control over your data pipeline, no audit logs, and no custom security. I wanted full ownership.",
@@ -171,10 +171,10 @@ const PROJECTS: Project[] = [
     image: "/assets/Central lock schematic.png",
     imageAlt: "Smart Central Locking Schematic",
     metrics: [
-      { label: "Uptime", value: "365+ Days", provenance: "In-vehicle daily operation · Verified 2025–2026" },
-      { label: "Frequency", value: "433 MHz", provenance: "ASK modulation · Superheterodyne" },
-      { label: "Controller", value: "ATmega328", provenance: "16 MHz crystal · 5V regulated" },
-      { label: "Actuation", value: "Relay Drivers", provenance: "Optocoupler isolated · 10A contacts" },
+      { label: "Uptime", value: "365+ Days", provenance: "In-vehicle daily operation / Verified 2025–2026" },
+      { label: "Frequency", value: "433 MHz", provenance: "ASK modulation / Superheterodyne" },
+      { label: "Controller", value: "ATmega328", provenance: "16 MHz crystal / 5V regulated" },
+      { label: "Actuation", value: "Relay Drivers", provenance: "Optocoupler isolated / 10A contacts" },
     ],
     problem:
       "Older vehicles don't have wireless entry. Retail kits are expensive, bulky, and not optimized for low power. I wanted to build my own from components.",
@@ -184,7 +184,7 @@ const PROJECTS: Project[] = [
       "433 MHz RF transmitter/receiver with noise filtering",
       "Custom signal preamble matching for noise rejection",
       "High-current optoisolated relay driver interface",
-      "Daily reliability in a real vehicle for over a year",
+      "Daily reliability in a daily-driven vehicle for over a year",
     ],
     architecture: [
       "Handheld Transmitter (433.92 MHz RF / ASK Modulation)",
@@ -214,8 +214,7 @@ const PROJECTS: Project[] = [
   },
 ];
 
-const APK_URL =
-  "https://github.com/PrashantOmBairagi/kharcha-pani/releases/latest/download/Kharcha_Pani_v2.6.0_by_Prashant_Bairagi.apk";
+const APK_URL = "https://www.kharchapani.live";
 
 function splitHop(hop: string): { label: string; protocol: string } {
   const open = hop.lastIndexOf(" (");
@@ -238,6 +237,233 @@ function DetailsHeading({
   );
 }
 
+function ProjectPlate({ project }: { project: Project }) {
+  const isWide = project.id === "central-locking";
+  const plateClass = `block shrink-0 overflow-hidden rounded-plate border border-line bg-panel ${
+    isWide ? "h-40 w-56 sm:h-44 sm:w-64" : "h-40 w-40 sm:h-48 sm:w-48"
+  }`;
+
+  const img = (
+    <img
+      src={project.image}
+      alt={project.imageAlt}
+      width={isWide ? 1637 : 1024}
+      height={isWide ? 1252 : 1024}
+      loading="lazy"
+      className="h-full w-full object-cover object-center transition-transform duration-200 group-hover/plate:scale-[1.03]"
+    />
+  );
+
+  if (project.id === "kharcha-pani") {
+    return (
+      <a
+        href="https://www.kharchapani.live"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Open Kharcha Pani live site"
+        className={`group/plate ${plateClass} transition-colors duration-150 hover:border-flag`}
+      >
+        {img}
+      </a>
+    );
+  }
+
+  return <div className={plateClass}>{img}</div>;
+}
+
+function ProjectArchitecture({
+  project,
+  compact = false,
+}: {
+  project: Project;
+  compact?: boolean;
+}) {
+  return (
+    <div className={`border-t-2 border-fg pt-5 ${compact ? "flex h-full flex-col" : ""}`}>
+      <div className="flex items-center justify-between gap-4 pb-3">
+        <h4 className="label text-fg">Architecture Flow</h4>
+        <ShieldCheck size={14} className="text-muted" aria-hidden="true" />
+      </div>
+
+      <ol className={compact ? "mt-2" : "mt-3"}>
+        {project.architecture.map((hop, i) => {
+          const { label, protocol } = splitHop(hop);
+          const isLast = i === project.architecture.length - 1;
+
+          return (
+            <li key={`${project.id}-${i}`} className="grid grid-cols-[20px_1fr] gap-x-3">
+              <div className="relative flex justify-center">
+                {!isLast && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-1/2 top-4 bottom-0 w-px -translate-x-1/2 bg-line"
+                  />
+                )}
+                <span className="relative z-10 bg-surface pt-0.5 font-mono text-[9px] font-semibold leading-[14px] text-muted tabular">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+              </div>
+              <div className={isLast ? "" : compact ? "pb-3" : "pb-4"}>
+                <p className="text-[12.5px] font-medium leading-snug text-fg">{label}</p>
+                {protocol && (
+                  <p className="mt-0.5 font-mono text-[10px] leading-snug text-muted">
+                    {protocol}
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      <p className={`border-t border-line pt-4 text-[12px] leading-relaxed text-muted ${compact ? "mt-auto pt-4" : "mt-4"}`}>
+        {project.callout}
+      </p>
+    </div>
+  );
+}
+
+function ProjectActions({
+  project,
+  isExpanded,
+  detailsId,
+  onToggle,
+}: {
+  project: Project;
+  isExpanded: boolean;
+  detailsId: string;
+  onToggle: () => void;
+}) {
+  return (
+    <div className="mt-7 flex flex-wrap items-center gap-2.5">
+      {project.id === "kharcha-pani" && (
+        <a
+          href={APK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-primary btn-sm"
+        >
+          <DownloadSimple size={14} weight="bold" aria-hidden="true" />
+          <span>Download APK</span>
+        </a>
+      )}
+
+      {project.links.map((link) => {
+        const isKharchaLive =
+          project.id === "kharcha-pani" && link.label === "kharchapani.live";
+
+        return (
+          <a
+            key={link.label}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={
+              isKharchaLive
+                ? "btn btn-sm border-[#ff6b35] bg-[#ff6b35] text-white hover:border-[#e55a27] hover:bg-[#e55a27]"
+                : "btn btn-secondary btn-sm"
+            }
+          >
+            {link.icon === "github" && <GithubLogo size={14} aria-hidden="true" />}
+            {link.icon === "docs" && <BookOpen size={14} aria-hidden="true" />}
+            {link.icon === "demo" && <ArrowUpRight size={14} aria-hidden="true" />}
+            <span>{link.label}</span>
+          </a>
+        );
+      })}
+
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isExpanded}
+        aria-controls={isExpanded ? detailsId : undefined}
+        aria-label={`${isExpanded ? "Hide" : "Show"} details for ${project.title}`}
+        className={`btn btn-secondary btn-sm ${isExpanded ? "border-line-strong text-fg" : ""}`}
+      >
+        <span>{isExpanded ? "Less" : "Details"}</span>
+        {isExpanded ? (
+          <CaretUp size={13} aria-hidden="true" />
+        ) : (
+          <CaretDown size={13} aria-hidden="true" />
+        )}
+      </button>
+    </div>
+  );
+}
+
+function ProjectExpandedDetails({
+  project,
+  detailsId,
+  columns = 3,
+}: {
+  project: Project;
+  detailsId: string;
+  columns?: 2 | 3;
+}) {
+  return (
+    <motion.div
+      id={detailsId}
+      initial={{ y: 12 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className={`mt-10 grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2 ${
+        columns === 3 ? "lg:grid-cols-3" : ""
+      }`}
+    >
+      <section className="border-t border-line pt-4">
+        <DetailsHeading icon={WarningCircle}>Why It Exists</DetailsHeading>
+        <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">{project.problem}</p>
+      </section>
+
+      <section className="border-t border-line pt-4">
+        <DetailsHeading icon={CheckCircle}>How I Built It</DetailsHeading>
+        <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">{project.solution}</p>
+      </section>
+
+      <section className="border-t border-line pt-4">
+        <DetailsHeading icon={ListBullets}>Key Capabilities</DetailsHeading>
+        <ul className="mt-2.5 space-y-2">
+          {project.keyFeatures.map((feature) => (
+            <li
+              key={feature}
+              className="flex gap-2.5 text-[12.5px] leading-relaxed text-muted"
+            >
+              <span
+                aria-hidden="true"
+                className="mt-[0.55em] h-[3px] w-[3px] shrink-0 bg-muted"
+              />
+              <span>{feature}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="border-t border-line pt-4">
+        <DetailsHeading icon={Cloud}>Infrastructure</DetailsHeading>
+        <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">{project.deployment}</p>
+      </section>
+
+      <section className="border-t border-line pt-4">
+        <DetailsHeading icon={RocketLaunch}>What&apos;s Next</DetailsHeading>
+        <ul className="mt-2.5 space-y-2">
+          {project.futureRoadmap.map((item) => (
+            <li
+              key={item}
+              className="flex gap-2.5 text-[12.5px] leading-relaxed text-muted"
+            >
+              <span
+                aria-hidden="true"
+                className="mt-[0.55em] h-[3px] w-[3px] shrink-0 bg-muted"
+              />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </motion.div>
+  );
+}
+
 export default function ProjectStack() {
   const [expandedProjects, setExpandedProjects] = useState<Record<string, boolean>>({});
 
@@ -248,101 +474,170 @@ export default function ProjectStack() {
     }));
   };
 
+  const featuredProject = PROJECTS[0];
+  const secondaryProjects = PROJECTS.slice(1);
+  const featuredExpanded = !!expandedProjects[featuredProject.id];
+  const featuredDetailsId = `project-${featuredProject.id}-details`;
+  const featuredTitleId = `project-${featuredProject.id}-title`;
+
   return (
     <section id="projects" className="surface-canvas relative py-24 sm:py-32">
       <div className="shell">
         <header className="flex flex-col gap-6 pb-8 md:flex-row md:items-end md:justify-between md:gap-12">
           <div>
-            <p className="label">SELECTED WORK / 2026</p>
-            <h2 className="mt-3 max-w-[18ch] font-serif text-[2.25rem] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[2.9rem] lg:text-[3.2rem]">
-              Actual work, <em className="italic">running in production.</em>
+            <h2 className="max-w-[18ch] font-serif text-[2.25rem] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[2.9rem] lg:text-[3.2rem]">
+              Actual work, running in production.
             </h2>
           </div>
-          <p className="max-w-[38ch] font-sans text-[13px] leading-relaxed text-muted md:text-right">
-            Not tutorials. Not todo apps.{" "}
-            <span className="text-fg">Real systems with real users.</span>
+          <p className="max-w-[38ch] font-sans text-[14px] leading-relaxed text-muted md:text-right">
+            Built for production, not as tutorials or demo apps.{" "}
+            <span className="text-fg">Maintained systems with active users.</span>
           </p>
         </header>
 
-        <div>
-          {PROJECTS.map((project, idx) => {
+        {/* Featured flagship project — Kharcha Pani (full-width spread) */}
+        <article
+          className="border-t border-line py-12 lg:py-16"
+          aria-labelledby={featuredTitleId}
+        >
+          <div className="grid grid-cols-1 gap-x-10 gap-y-9 lg:grid-cols-12 lg:gap-x-12">
+            <div className="lg:col-span-8">
+              <div className="flex items-center gap-4">
+                <span className={`tag ${featuredProject.live ? "text-fg" : ""}`}>
+                  {featuredProject.live ? (
+                    <span className="tick" aria-hidden="true" />
+                  ) : (
+                    <span
+                      className="inline-block h-[7px] w-[7px] border border-line-strong"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{featuredProject.badge}</span>
+                </span>
+                <span className="h-px flex-1 bg-line" aria-hidden="true" />
+              </div>
+
+              <div className="mt-7 flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8">
+                <ProjectPlate project={featuredProject} />
+                <div className="min-w-0">
+                  <h3
+                    id={featuredTitleId}
+                    className="font-serif text-[2rem] leading-[1.04] tracking-[-0.02em] text-fg sm:text-[2.35rem]"
+                  >
+                    {featuredProject.title}
+                  </h3>
+                  <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-muted">
+                    {featuredProject.tagline}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-6 max-w-[70ch] text-[14.5px] leading-relaxed text-muted">
+                {featuredProject.description}
+              </p>
+
+              <dl className="mt-7 grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5 lg:grid-cols-4">
+                {featuredProject.metrics.map((metric) => (
+                  <div key={metric.label}>
+                    <dt className="label">{metric.label}</dt>
+                    <dd className="tabular mt-1.5 font-mono text-[18px] font-medium leading-tight text-fg sm:text-[19px]">
+                      {metric.value}
+                    </dd>
+                    {metric.provenance && (
+                      <dd className="mt-1.5 font-mono text-[10px] leading-snug text-muted">
+                        {metric.provenance}
+                      </dd>
+                    )}
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="label text-fg">Stack</span>
+                <p className="font-mono text-[10.5px] leading-relaxed text-muted">
+                  {featuredProject.techStack.join(" / ")}
+                </p>
+              </div>
+
+              <ProjectActions
+                project={featuredProject}
+                isExpanded={featuredExpanded}
+                detailsId={featuredDetailsId}
+                onToggle={() => toggleExpand(featuredProject.id)}
+              />
+            </div>
+
+            <aside
+              className="lg:col-span-4 lg:self-start"
+              aria-label={`${featuredProject.title} architecture`}
+            >
+              <ProjectArchitecture project={featuredProject} />
+            </aside>
+          </div>
+
+          {featuredExpanded && (
+            <ProjectExpandedDetails
+              project={featuredProject}
+              detailsId={featuredDetailsId}
+              columns={3}
+            />
+          )}
+        </article>
+
+        {/* Secondary projects — two parallel columns below Kharcha Pani */}
+        <div className="grid grid-cols-1 gap-12 border-t border-line pt-12 lg:grid-cols-2 lg:gap-14 lg:pt-16">
+          {secondaryProjects.map((project) => {
             const isExpanded = !!expandedProjects[project.id];
             const detailsId = `project-${project.id}-details`;
             const titleId = `project-${project.id}-title`;
 
             return (
-              <motion.article
+              <article
                 key={project.id}
-                initial={{ y: 16 }}
-                whileInView={{ y: 0 }}
-                viewport={{ once: true, amount: 0.08 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="border-t border-line py-12 lg:py-16"
+                className="flex h-full flex-col"
                 aria-labelledby={titleId}
               >
-                <div className="grid grid-cols-1 gap-x-10 gap-y-9 lg:grid-cols-12 lg:gap-x-12">
-                  <div className="lg:col-span-8">
-                    {/* Case meta */}
-                    <div className="flex items-center gap-4">
-                      <span className="tabular font-mono text-[11px] leading-none text-muted">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase leading-none tracking-[0.14em]">
-                        {project.live ? (
-                          <span className="tick" aria-hidden="true" />
-                        ) : (
-                          <span
-                            className="inline-block h-[7px] w-[7px] border border-line-strong"
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className={project.live ? "text-fg" : "text-muted"}>
-                          {project.badge}
-                        </span>
-                      </span>
-                      <span className="h-px flex-1 bg-line" aria-hidden="true" />
-                    </div>
-
-                    {/* Evidence plate + title */}
-                    <div className="mt-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
-                      <div className="h-24 w-36 shrink-0 overflow-hidden rounded-[2px] border border-line bg-panel sm:h-[104px] sm:w-40">
-                        <img
-                          src={project.image}
-                          alt={project.imageAlt}
-                          width={project.id === "central-locking" ? 1637 : 1024}
-                          height={project.id === "central-locking" ? 1252 : 1024}
-                          loading="lazy"
-                          className={`h-full w-full object-cover object-center grayscale ${
-                            project.id === "kharcha-pani" ? "scale-[1.35]" : ""
-                          }`}
+                <div className="flex flex-1 flex-col">
+                  <div className="flex items-center gap-4">
+                    <span className={`tag ${project.live ? "text-fg" : ""}`}>
+                      {project.live ? (
+                        <span className="tick" aria-hidden="true" />
+                      ) : (
+                        <span
+                          className="inline-block h-[7px] w-[7px] border border-line-strong"
+                          aria-hidden="true"
                         />
-                      </div>
-                      <div className="min-w-0">
-                        <h3
-                          id={titleId}
-                          className="font-serif text-[2rem] leading-[1.04] tracking-[-0.02em] text-fg sm:text-[2.25rem]"
-                        >
-                          {project.title}
-                        </h3>
-                        <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-muted">
-                          {project.tagline}
-                        </p>
-                      </div>
+                      )}
+                      <span>{project.badge}</span>
+                    </span>
+                    <span className="h-px flex-1 bg-line" aria-hidden="true" />
+                  </div>
+
+                  <div className="mt-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+                    <ProjectPlate project={project} />
+                    <div className="min-w-0">
+                      <h3
+                        id={titleId}
+                        className="font-serif text-[1.85rem] leading-[1.06] tracking-[-0.02em] text-fg sm:text-[2.1rem]"
+                      >
+                        {project.title}
+                      </h3>
+                      <p className="mt-2 font-mono text-[11px] uppercase leading-relaxed tracking-[0.14em] text-muted">
+                        {project.tagline}
+                      </p>
                     </div>
+                  </div>
 
-                    <p className="mt-6 max-w-[70ch] text-[14.5px] leading-relaxed text-muted">
-                      {project.description}
-                    </p>
+                  <p className="mt-6 text-[14.5px] leading-relaxed text-muted">
+                    {project.description}
+                  </p>
 
-                    {/* Metrics ledger */}
-                    <dl className="mt-7 grid grid-cols-2 border-l border-t border-line lg:grid-cols-4">
+                  <div className="mt-auto pt-7">
+                    <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-y border-line py-5">
                       {project.metrics.map((metric) => (
-                        <div
-                          key={metric.label}
-                          className="border-b border-r border-line px-3.5 py-4 sm:px-4"
-                        >
+                        <div key={metric.label}>
                           <dt className="label">{metric.label}</dt>
-                          <dd className="tabular mt-1.5 font-mono text-[18px] leading-tight text-fg sm:text-[19px]">
+                          <dd className="tabular mt-1.5 font-mono text-[17px] font-medium leading-tight text-fg sm:text-[18px]">
                             {metric.value}
                           </dd>
                           {metric.provenance && (
@@ -354,7 +649,6 @@ export default function ProjectStack() {
                       ))}
                     </dl>
 
-                    {/* Tech stack: one mono line, no pills */}
                     <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="label text-fg">Stack</span>
                       <p className="font-mono text-[10.5px] leading-relaxed text-muted">
@@ -362,177 +656,27 @@ export default function ProjectStack() {
                       </p>
                     </div>
 
-                    {/* Actions */}
-                    <div className="mt-7 flex flex-wrap items-center gap-2.5">
-                      {project.id === "kharcha-pani" && (
-                        <a
-                          href={APK_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[2px] bg-flag px-4 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-flag-ink transition-colors duration-150 hover:bg-flag/85"
-                        >
-                          <DownloadSimple size={14} weight="bold" aria-hidden="true" />
-                          <span>Download APK</span>
-                        </a>
-                      )}
-
-                      {project.links.map((link) => (
-                        <a
-                          key={link.label}
-                          href={link.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-line px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted transition-colors duration-150 hover:border-flag hover:text-fg"
-                        >
-                          {link.icon === "github" && (
-                            <GithubLogo size={14} aria-hidden="true" />
-                          )}
-                          {link.icon === "docs" && (
-                            <BookOpen size={14} aria-hidden="true" />
-                          )}
-                          {link.icon === "demo" && (
-                            <ArrowUpRight size={14} aria-hidden="true" />
-                          )}
-                          <span>{link.label}</span>
-                        </a>
-                      ))}
-
-                      <button
-                        type="button"
-                        onClick={() => toggleExpand(project.id)}
-                        aria-expanded={isExpanded}
-                        aria-controls={isExpanded ? detailsId : undefined}
-                        aria-label={`${isExpanded ? "Hide" : "Show"} details for ${project.title}`}
-                        className={`inline-flex min-h-11 items-center gap-2 rounded-[2px] border px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] transition-colors duration-150 hover:border-flag hover:text-fg ${
-                          isExpanded
-                            ? "border-line-strong text-fg"
-                            : "border-line text-muted"
-                        }`}
-                      >
-                        <span>{isExpanded ? "Less" : "Details"}</span>
-                        {isExpanded ? (
-                          <CaretUp size={13} aria-hidden="true" />
-                        ) : (
-                          <CaretDown size={13} aria-hidden="true" />
-                        )}
-                      </button>
-                    </div>
+                    <ProjectActions
+                      project={project}
+                      isExpanded={isExpanded}
+                      detailsId={detailsId}
+                      onToggle={() => toggleExpand(project.id)}
+                    />
                   </div>
-
-                  {/* Architecture rail */}
-                  <aside className="lg:col-span-4 lg:self-start" aria-label={`${project.title} architecture`}>
-                    <div className="rounded-[6px] border border-line bg-panel p-5 sm:p-6">
-                      <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
-                        <h4 className="label text-fg">Architecture Flow</h4>
-                        <ShieldCheck size={14} className="text-muted" aria-hidden="true" />
-                      </div>
-
-                      <ol className="mt-4">
-                        {project.architecture.map((hop, i) => {
-                          const { label, protocol } = splitHop(hop);
-                          const isLast = i === project.architecture.length - 1;
-
-                          return (
-                            <li key={`${project.id}-${i}`} className="grid grid-cols-[20px_1fr] gap-x-3">
-                              <div className="relative flex justify-center">
-                                {!isLast && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="absolute left-1/2 top-4 bottom-0 w-px -translate-x-1/2 bg-line"
-                                  />
-                                )}
-                                <span className="relative z-10 bg-panel pt-0.5 font-mono text-[9px] leading-[14px] text-muted tabular">
-                                  {String(i + 1).padStart(2, "0")}
-                                </span>
-                              </div>
-                              <div className={isLast ? "" : "pb-4"}>
-                                <p className="text-[12px] leading-snug text-fg">{label}</p>
-                                {protocol && (
-                                  <p className="mt-0.5 font-mono text-[9.5px] leading-snug text-muted">
-                                    {protocol}
-                                  </p>
-                                )}
-                              </div>
-                            </li>
-                          );
-                        })}
-                      </ol>
-
-                      <p className="mt-4 border-t border-line pt-4 text-[11.5px] leading-relaxed text-muted">
-                        {project.callout}
-                      </p>
-                    </div>
-                  </aside>
                 </div>
 
-                {/* Expanded case notes */}
+                <div className="mt-9">
+                  <ProjectArchitecture project={project} compact />
+                </div>
+
                 {isExpanded && (
-                  <motion.div
-                    id={detailsId}
-                    initial={{ y: 12 }}
-                    animate={{ y: 0 }}
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="mt-10 grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-3"
-                  >
-                    <section className="border-t border-line pt-4">
-                      <DetailsHeading icon={WarningCircle}>Why It Exists</DetailsHeading>
-                      <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">
-                        {project.problem}
-                      </p>
-                    </section>
-
-                    <section className="border-t border-line pt-4">
-                      <DetailsHeading icon={CheckCircle}>How I Built It</DetailsHeading>
-                      <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">
-                        {project.solution}
-                      </p>
-                    </section>
-
-                    <section className="border-t border-line pt-4">
-                      <DetailsHeading icon={ListBullets}>Key Capabilities</DetailsHeading>
-                      <ul className="mt-2.5 space-y-2">
-                        {project.keyFeatures.map((feature) => (
-                          <li
-                            key={feature}
-                            className="flex gap-2.5 text-[12.5px] leading-relaxed text-muted"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="mt-[0.55em] h-[3px] w-[3px] shrink-0 bg-muted"
-                            />
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-
-                    <section className="border-t border-line pt-4">
-                      <DetailsHeading icon={Cloud}>Infrastructure</DetailsHeading>
-                      <p className="mt-2.5 text-[12.5px] leading-relaxed text-muted">
-                        {project.deployment}
-                      </p>
-                    </section>
-
-                    <section className="border-t border-line pt-4">
-                      <DetailsHeading icon={RocketLaunch}>What&apos;s Next</DetailsHeading>
-                      <ul className="mt-2.5 space-y-2">
-                        {project.futureRoadmap.map((item) => (
-                          <li
-                            key={item}
-                            className="flex gap-2.5 text-[12.5px] leading-relaxed text-muted"
-                          >
-                            <span
-                              aria-hidden="true"
-                              className="mt-[0.55em] h-[3px] w-[3px] shrink-0 bg-muted"
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </section>
-                  </motion.div>
+                  <ProjectExpandedDetails
+                    project={project}
+                    detailsId={detailsId}
+                    columns={2}
+                  />
                 )}
-              </motion.article>
+              </article>
             );
           })}
         </div>
