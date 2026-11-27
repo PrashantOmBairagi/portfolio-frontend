@@ -228,8 +228,8 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Right column — portrait on yellow disc, with breathing room on mobile for robot */}
-          <div className="relative mb-24 flex h-[38vh] min-h-[18rem] items-end justify-center sm:h-[44vh] lg:col-span-5 lg:mb-0 lg:-mt-24 lg:h-[60vh] lg:min-h-[25rem]">
+          {/* Right column — portrait on yellow disc, snapped to the baseline */}
+          <div className="relative flex h-[38vh] min-h-[18rem] items-end justify-center sm:h-[44vh] lg:col-span-5 lg:-mt-24 lg:h-[60vh] lg:min-h-[25rem]">
             <div
               aria-hidden="true"
               className="hero-figure absolute bottom-0 left-1/2 aspect-square h-[92%] w-auto -translate-x-1/2 rounded-full bg-flag"
@@ -250,7 +250,7 @@ export default function Hero() {
       </div>
 
       {/* Full-bleed horizontal line with ClayRobot walking along it */}
-      <div className="relative z-10 w-full border-t border-line bg-surface">
+      <div className="relative z-30 w-full border-t border-line bg-surface">
         <div
           className="pointer-events-none absolute inset-x-0 bottom-full translate-y-[13%] h-[130px] sm:h-[160px]"
         >
@@ -266,7 +266,14 @@ export default function Hero() {
               blink={true}
               animate={true}
               delay={0.3}
-              message="Hire him, I need RAM."
+              message={[
+                "Hire him, I need RAM.",
+                "Prashant calls me Xini.",
+                "I follow your cursor.",
+                "He knows Java & Spring Boot well.",
+                "Click me, I hop!",
+              ]}
+              messageIntervalMs={11000}
               response={{ track: "page", headTurn: 7, eyeTravel: 6, followSpeed: 6, hop: 6 }}
               advanced={{ cameraDistance: 180, sunAngle: 90, sunElevation: 22 }}
               style={{ aspectRatio: "auto" }}
@@ -283,7 +290,7 @@ export default function Hero() {
       </div>
 
       {/* Bottom docked Public API bar */}
-      <div className="relative z-20 border-t border-line bg-surface">
+      <div className="relative z-40 border-t border-line bg-surface">
         <div className="shell flex h-14 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <span className="tick shrink-0" aria-hidden="true" />

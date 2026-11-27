@@ -253,8 +253,10 @@ export interface ClayRobotProps {
     wave?: boolean
     /** Blink now and then. */
     blink?: boolean
-    /** Optional speech bubble that follows the robot. */
-    message?: string
+    /** Optional speech bubble message(s) that follow the robot. */
+    message?: string | readonly string[]
+    /** How long each message stays visible in ms when multiple are given (default 10500). */
+    messageIntervalMs?: number
     advanced?: ClayRobotAdvanced
     style?: CSSProperties
 }
@@ -345,6 +347,7 @@ uniform vec3 uClay;     // linear albedo
 uniform vec3 uVisor;
 uniform vec3 uEyeCol;   // sRGB, emissive
 uniform float uGlow;
+uniform sampler2D uBellyTex;
 uniform float uWalkX;   // robot's walk along the floor, scene units
 uniform vec2 uFeet;     // lift of the left and right foot
 uniform vec4 uArms;     // left (raise, swing), right (raise, swing)
@@ -718,6 +721,15 @@ void main() {
             if (hit) {
                 float id = hitD.y;
                 vec3 alb = id > 1.5 ? uVisor : uClay;
+                if (id < 1.5) {
+                    vec3 pr = toBody(uW2S * p);
+                    if (pr.z > 0.2 && pr.y > 0.62 && pr.y < 1.42 && abs(pr.x) < 0.72) {
+                        vec2 buv = vec2((pr.x + 0.72) / 1.44, (pr.y - 0.62) / 0.80);
+                        float bAlpha = texture(uBellyTex, buv).a;
+                        vec3 whiteAlb = vec3(1.174, 1.156, 1.203);
+                        alb = mix(alb, whiteAlb, bAlpha);
+                    }
+                }
                 vec2 sxz = normalize(uSun.xz + 1e-5);
                 // Sky dome as a linear fit in the normal: a flat fill, a
                 // share from above and a share from each side of the sun.
@@ -899,6 +911,7 @@ export default function ClayRobot({
     glance = DEFAULTS.glance,
     blink = DEFAULTS.blink,
     message,
+    messageIntervalMs = 10500,
     advanced = {"eyeGlow":0.6,"sunAngle":90,"occlusion":1,"skyStrength":1,"sunStrength":1,"sunElevation":25,"gradientCurve":1.3,"cameraDistance":30,"shadowSoftness":6},
     style,
 }: ClayRobotProps) {
@@ -912,6 +925,20 @@ export default function ClayRobot({
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const bubbleRef = useRef<HTMLDivElement>(null)
     const [failed, setFailed] = useState(false)
+    const [msgIndex, setMsgIndex] = useState(0)
+
+    const messages = Array.isArray(message) ? message : message ? [message] : []
+    const currentMessage = messages.length > 0 ? messages[msgIndex % messages.length] : undefined
+    const msgCount = messages.length
+
+    useEffect(() => {
+        if (msgCount <= 1) return
+        const interval = Math.max(10000, messageIntervalMs)
+        const id = window.setInterval(() => {
+            setMsgIndex((i) => (i + 1) % msgCount)
+        }, interval)
+        return () => window.clearInterval(id)
+    }, [msgCount, messageIntervalMs])
 
     // Live mirror read by the loop, so a control drag never rebuilds GL.
     const live = { bgc, col, place, resp, adv, scale, animate, delay, walk, walkSpeed, wave, glance, blink }
@@ -934,6 +961,7 @@ export default function ClayRobot({
         let program: WebGLProgram | null = null
         let buffer: WebGLBuffer | null = null
         let vao: WebGLVertexArrayObject | null = null
+        let bellyTex: WebGLTexture | null = null
         const uni: Record<string, WebGLUniformLocation | null> = {}
         let timerExt: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null = null
         const queries: { q: WebGLQuery; level: number }[] = []
@@ -1058,9 +1086,48 @@ export default function ClayRobot({
                 "uRes", "uS", "uOff", "uRoll", "uD", "uW2S", "uScale", "uHop", "uSq",
                 "uBody", "uHead", "uEye", "uBoxMin", "uBoxMax", "uSun", "uSunCol", "uSky",
                 "uSkyUp", "uSkySide", "uSkyAway", "uSoft", "uAO", "uBgTop", "uBgBot", "uCurve", "uShadowCol", "uShDepth", "uTransparent", "uClay",
-                "uVisor", "uEyeCol", "uGlow", "uSamples", "uWalkX", "uFeet", "uArms", "uArmExt", "uBodyBox",
+                "uVisor", "uEyeCol", "uGlow", "uBellyTex", "uSamples", "uWalkX", "uFeet", "uArms", "uArmExt", "uBodyBox",
             ]
             for (const n of names) uni[n] = gl.getUniformLocation(prog, n)
+
+            // Render "Xini" in Space Grotesk onto a texture for the robot's belly.
+            const tc = document.createElement("canvas")
+            tc.width = 256
+            tc.height = 128
+            const uploadBelly = () => {
+                if (!gl || !bellyTex) return
+                const ctx2 = tc.getContext("2d")
+                if (!ctx2) return
+                ctx2.clearRect(0, 0, tc.width, tc.height)
+                ctx2.fillStyle = "#ffffff"
+                ctx2.textAlign = "center"
+                ctx2.textBaseline = "middle"
+                ctx2.font = '700 79px "Space Grotesk", sans-serif'
+                ctx2.fillText("Xini", tc.width / 2, tc.height / 2 + 2)
+                gl.activeTexture(gl.TEXTURE0)
+                gl.bindTexture(gl.TEXTURE_2D, bellyTex)
+                gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc)
+                gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+            }
+            bellyTex = gl.createTexture()
+            gl.activeTexture(gl.TEXTURE0)
+            gl.bindTexture(gl.TEXTURE_2D, bellyTex)
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+            uploadBelly()
+            gl.uniform1i(uni.uBellyTex, 0)
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => {
+                    if (!disposed) {
+                        uploadBelly()
+                        wake()
+                    }
+                })
+            }
+
             timerExt = gl.getExtension("EXT_disjoint_timer_query_webgl2") as typeof timerExt
             queries.length = 0
             needResize = true
@@ -1729,6 +1796,7 @@ export default function ClayRobot({
             canvas.removeEventListener("webglcontextrestored", onRestored)
             if (gl) {
                 for (const q of queries) gl.deleteQuery(q.q)
+                if (bellyTex) gl.deleteTexture(bellyTex)
                 if (buffer) gl.deleteBuffer(buffer)
                 if (vao) gl.deleteVertexArray(vao)
                 if (program) gl.deleteProgram(program)
@@ -1778,7 +1846,7 @@ export default function ClayRobot({
                     display: failed ? "none" : "block",
                 }}
             />
-            {message && (
+            {currentMessage && (
                 <div
                     ref={bubbleRef}
                     aria-hidden="true"
@@ -1794,7 +1862,7 @@ export default function ClayRobot({
                     }}
                     className="border border-line-strong bg-surface px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.02em] text-fg shadow-[2px_3px_0_rgba(9,11,15,0.12)]"
                 >
-                    {message}
+                    {currentMessage}
                     <span
                         className="absolute -bottom-[5px] left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-b border-r border-line-strong bg-surface"
                     />
