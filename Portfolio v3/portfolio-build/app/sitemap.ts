@@ -1,14 +1,11 @@
 import type { MetadataRoute } from "next";
+import { SITE_LAST_MODIFIED, SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prashant-bairagi-portfolio.vercel.app";
-
   return [
     {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
+      url: SITE_URL,
+      lastModified: SITE_LAST_MODIFIED,
     },
   ];
 }

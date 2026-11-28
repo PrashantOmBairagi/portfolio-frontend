@@ -6,6 +6,13 @@ import {
   Noto_Serif_Devanagari,
 } from "next/font/google";
 import MotionProvider from "@/components/MotionProvider";
+import {
+  SITE_DESCRIPTION,
+  SITE_LAST_MODIFIED,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/site";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -43,13 +50,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://prashant-bairagi-portfolio.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Prashant Bairagi — Java Backend Engineer",
-    template: "%s · Prashant Bairagi",
+    default: SITE_TITLE,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    "Java & Spring Boot backend engineer. Building stateless JWT-secured REST APIs, containerized with Docker, deployed to AWS EC2, serving real users in production.",
+  description: SITE_DESCRIPTION,
   authors: [{ name: "Prashant Bairagi", url: "https://github.com/PrashantOmBairagi" }],
   creator: "Prashant Bairagi",
   publisher: "Prashant Bairagi",
@@ -93,15 +99,13 @@ export const metadata: Metadata = {
     url: "/",
     siteName: "Prashant Bairagi",
     title: "Prashant Bairagi — Java Backend Engineer",
-    description:
-      "Java & Spring Boot backend engineer. Building stateless JWT-secured REST APIs, containerized with Docker, deployed to AWS EC2, serving real users in production.",
+    description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
     creator: "@PrashantOmBairagi",
     title: "Prashant Bairagi — Java Backend Engineer",
-    description:
-      "Java & Spring Boot backend engineer. Building stateless JWT-secured REST APIs, containerized with Docker, deployed to AWS EC2, serving real users in production.",
+    description: SITE_DESCRIPTION,
   },
   robots: {
     index: true,
@@ -119,10 +123,15 @@ export const metadata: Metadata = {
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
+  "@id": `${SITE_URL}/#profile`,
+  url: SITE_URL,
+  dateModified: SITE_LAST_MODIFIED.toISOString(),
   mainEntity: {
     "@type": "Person",
-    name: "Prashant Bairagi",
-    url: "https://prashant-bairagi-portfolio.vercel.app/",
+    "@id": `${SITE_URL}/#person`,
+    name: SITE_NAME,
+    url: SITE_URL,
+    image: `${SITE_URL}/assets/prashant-cutout.webp`,
     jobTitle: "Java Backend Engineer",
     description:
       "Java & Spring Boot backend engineer building stateless JWT-secured REST APIs, containerized with Docker, deployed to AWS EC2.",
