@@ -940,6 +940,7 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
             if (pauseOffscreen && (!inView || !pageVisible)) return
             if (reduced && staticDrawn) return
             raf = requestAnimationFrame(frame)
+            const frameStart = performance.now()
             const dt = last < 0 ? 0 : Math.min((now - last) / 1000, 0.05)
             last = now
             if (Wd < 2 || Hd < 2) return
@@ -981,6 +982,10 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
                 gk,
             ].join("|")
             if (!scene || sk !== sceneKey) {
+                // Time-slice: yield if frame budget exceeded (12ms @ 60fps leaves ~4ms headroom)
+                if (performance.now() - frameStart > 12) {
+                    return // will resume on next rAF
+                }
                 scene = bakeScene(Wd, Hd, geo, P, adv)
                 sceneKey = sk
             }

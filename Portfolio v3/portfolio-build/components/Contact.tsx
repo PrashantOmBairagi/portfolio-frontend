@@ -63,8 +63,12 @@ export default function Contact() {
       setSceneEnabled(true);
       return;
     }
-    const host = sceneHostRef.current;
-    if (!host) return;
+    // Trigger at #about section (Philosophy), ~2-3 sections before Contact
+    const about = document.getElementById("about");
+    if (!about) {
+      setSceneEnabled(true);
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
@@ -72,9 +76,9 @@ export default function Contact() {
           io.disconnect();
         }
       },
-      { rootMargin: "700px 0px", threshold: 0 }
+      { rootMargin: "800px 0px", threshold: 0 }
     );
-    io.observe(host);
+    io.observe(about);
     return () => io.disconnect();
   }, [isMobile, sceneEnabled]);
 
