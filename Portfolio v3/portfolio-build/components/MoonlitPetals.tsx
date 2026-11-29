@@ -733,10 +733,6 @@ export interface NightSceneBacklitProps {
     direction?: "left" | "right"
     glow?: number
     hover?: number
-    /** Pause drawing while the host is offscreen or the tab is hidden. */
-    pauseOffscreen?: boolean
-    /** Maximum device pixel ratio used for the canvas. Defaults to 2. */
-    dprCap?: number
     advanced?: {
         seed?: number
         flowers?: number
@@ -785,8 +781,6 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
         glow = 50,
         background = "#000000",
         direction = "left",
-        pauseOffscreen = false,
-        dprCap = 2,
         style,
     } = props
     const rootRef = useRef<HTMLDivElement>(null)
@@ -798,56 +792,25 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
         const root = rootRef.current
         const canvas = canvasRef.current
         if (!root || !canvas) return
-        const ctx = canvas.getContext("2d")!
+        const ctx = canvas.getContext("2d")
         if (!ctx) return
 
         let Wd = 0
         let Hd = 0
         let dpr = 1
-        let last = -1
-        let t = 0
-        let raf = 0
-        let inView = true
-        let pageVisible = document.visibilityState !== "hidden"
-        let staticDrawn = false
-        const maxDpr = Math.max(1, Math.min(2, dprCap))
         const resize = () => {
-            dpr = Math.min(maxDpr, window.devicePixelRatio || 1)
+            dpr = Math.min(2, window.devicePixelRatio || 1)
             Wd = Math.max(1, Math.round(root.offsetWidth * dpr))
             Hd = Math.max(1, Math.round(root.offsetHeight * dpr))
             if (canvas.width !== Wd) canvas.width = Wd
             if (canvas.height !== Hd) canvas.height = Hd
         }
-        const ro = new ResizeObserver(() => {
-            resize()
-            if (pauseOffscreen) {
-                staticDrawn = false
-                start()
-            }
-        })
+        const ro = new ResizeObserver(resize)
         ro.observe(root)
         resize()
 
         const mq = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null
         const reduced = !!(mq && mq.matches)
-
-        const io =
-            pauseOffscreen && typeof IntersectionObserver !== "undefined"
-                ? new IntersectionObserver(
-                      (entries) => {
-                          inView = entries[entries.length - 1]?.isIntersecting ?? true
-                          sync()
-                      },
-                      { rootMargin: "600px 0px", threshold: 0 }
-                  )
-                : null
-        if (io) io.observe(root)
-
-        const onVisibility = () => {
-            pageVisible = document.visibilityState !== "hidden"
-            sync()
-        }
-        if (pauseOffscreen) document.addEventListener("visibilitychange", onVisibility)
 
         const ptr = { x: 0, y: 0, inside: false, down: false, over: 0, press: 0 }
         const onMove = (e: PointerEvent) => {
@@ -919,28 +882,11 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
         let lastPx = -1
         let lastPy = -1
 
-        function stop() {
-            if (raf) cancelAnimationFrame(raf)
-            raf = 0
-        }
-        function start() {
-            if (raf) return
-            if (pauseOffscreen && (!inView || !pageVisible)) return
-            if (reduced && staticDrawn) return
-            last = -1
+        let last = -1
+        let t = 0
+        let raf = 0
+        const frame = (now: number) => {
             raf = requestAnimationFrame(frame)
-        }
-        function sync() {
-            if (!pauseOffscreen) return
-            if (!inView || !pageVisible || (reduced && staticDrawn)) stop()
-            else start()
-        }
-        function frame(now: number) {
-            raf = 0
-            if (pauseOffscreen && (!inView || !pageVisible)) return
-            if (reduced && staticDrawn) return
-            raf = requestAnimationFrame(frame)
-            const frameStart = performance.now()
             const dt = last < 0 ? 0 : Math.min((now - last) / 1000, 0.05)
             last = now
             if (Wd < 2 || Hd < 2) return
@@ -982,10 +928,6 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
                 gk,
             ].join("|")
             if (!scene || sk !== sceneKey) {
-                // Time-slice: yield if frame budget exceeded (12ms @ 60fps leaves ~4ms headroom)
-                if (performance.now() - frameStart > 12) {
-                    return // will resume on next rAF
-                }
                 scene = bakeScene(Wd, Hd, geo, P, adv)
                 sceneKey = sk
             }
@@ -1300,18 +1242,12 @@ export default function NightSceneBacklit(props: NightSceneBacklitProps) {
                 ctx.setTransform(1, 0, 0, 1, 0, 0)
                 ctx.globalAlpha = 1
             }
-            if (reduced) {
-                staticDrawn = true
-                stop()
-            }
         }
-        if (!pauseOffscreen || !io) start()
+        raf = requestAnimationFrame(frame)
 
         return () => {
-            stop()
+            cancelAnimationFrame(raf)
             ro.disconnect()
-            io?.disconnect()
-            if (pauseOffscreen) document.removeEventListener("visibilitychange", onVisibility)
             root.removeEventListener("pointermove", onMove)
             root.removeEventListener("pointerenter", onMove)
             root.removeEventListener("pointerleave", onLeave)

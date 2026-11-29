@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 1, "column": 0}, "map": {"version":3,"sources":["turbopack:///[project]/app/devanagari_2788af2b.module.css"],"sourcesContent":["@font-face {\n    \nfont-family: 'devanagari';\n    src: url('@vercel/turbopack-next/internal/font/local/font?{%22path%22:%22./fonts/noto-serif-devanagari-subset.woff2%22,%22preload%22:false,%22has_size_adjust%22:true}') format('woff2');\n    font-display: swap;\n    \nfont-weight: 400;\n}\n\n@font-face {\n    font-family: 'devanagari Fallback';\n    src: local(\"Arial\");\n    ascent-override: 93.00%;\ndescent-override: 62.50%;\nline-gap-override: 0.00%;\nsize-adjust: 100.00%;\n\n}\n\n.className {\n    font-family: 'devanagari', 'devanagari Fallback';\n    font-weight: 400;\n\n}\n.variable {\n    --font-devanagari: 'devanagari', 'devanagari Fallback';\n}\n\n"],"names":[],"mappings":"AAAA;;;;;;;AASA;;;;;;;;;AAUA;;;;;AAKA"}}]
-}

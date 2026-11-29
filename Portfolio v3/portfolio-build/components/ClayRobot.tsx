@@ -1661,17 +1661,10 @@ export default function ClayRobot({
             wasBusy = true
         }
 
-        // Defer WebGL init by one frame to avoid blocking first paint
-        let initDeferred = false
-        requestAnimationFrame(() => {
-            if (disposed) return
-            if (!init()) {
-                setFailed(true)
-                return
-            }
-            initDeferred = true
-            raf = requestAnimationFrame(loop)
-        })
+        if (!init()) {
+            setFailed(true)
+            return
+        }
 
         const ro =
             typeof ResizeObserver !== "undefined"
@@ -1781,6 +1774,8 @@ export default function ClayRobot({
         }
         canvas.addEventListener("webglcontextlost", onLost)
         canvas.addEventListener("webglcontextrestored", onRestored)
+
+        raf = requestAnimationFrame(loop)
 
         return () => {
             disposed = true
