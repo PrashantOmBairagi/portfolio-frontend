@@ -1,0 +1,203 @@
+/* [project]/components/Philosophy.module.css [app-client] (css) */
+.Philosophy-module__9U1jrW__panel {
+  isolation: isolate;
+  border: 1px solid var(--line);
+  background: radial-gradient(66% 86% at 100% 0, #f43f5e1c 0%, #0000 62%), linear-gradient(152deg, #0d0b0f 0%, #0a090c 58%, #09080b 100%);
+  border-radius: clamp(26px, 3vw, 40px);
+  padding: clamp(30px, 5vw, 72px);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 30px 80px #00000052, inset 0 1px #ffffff09;
+}
+
+.Philosophy-module__9U1jrW__pattern {
+  z-index: -1;
+  opacity: .34;
+  -webkit-mask-composite: source-in;
+  pointer-events: none;
+  background-image: radial-gradient(circle, #f5f3ef6b 1.2px, #0000 1.45px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='52' viewBox='0 0 104 52'%3E%3Cpath d='M18 17 L32 31 L46 17' fill='none' stroke='%23f43f5e' stroke-opacity='0.45' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: 0 0, 0 0;
+  background-size: 14px 14px, 104px 52px;
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(48% 62% at 97% 2%, #000 0%, #0000004d 55%, #0000 78%), linear-gradient(90deg, #0000 58%, #00000038 78%, #000 100%);
+  mask-image: radial-gradient(48% 62% at 97% 2%, #000 0%, #0000004d 55%, #0000 78%), linear-gradient(90deg, #0000 58%, #00000038 78%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.Philosophy-module__9U1jrW__accent {
+  color: var(--accent);
+}
+
+.Philosophy-module__9U1jrW__body {
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, .62fr);
+  align-items: start;
+  gap: clamp(34px, 5vw, 82px);
+  margin-top: clamp(32px, 4.2vw, 52px);
+  display: grid;
+}
+
+.Philosophy-module__9U1jrW__paragraphs {
+  flex-direction: column;
+  gap: 17px;
+  max-width: 62ch;
+  display: flex;
+}
+
+.Philosophy-module__9U1jrW__paragraphs p {
+  color: var(--muted);
+  letter-spacing: -.005em;
+  text-wrap: pretty;
+  font-size: clamp(14.5px, 1.22vw, 16px);
+  line-height: 1.74;
+}
+
+.Philosophy-module__9U1jrW__paragraphs .Philosophy-module__9U1jrW__lead {
+  color: #d8d1cd;
+  font-size: clamp(16px, 1.45vw, 18px);
+  line-height: 1.66;
+}
+
+.Philosophy-module__9U1jrW__facts {
+  border-top: 1px solid #ffffff24;
+  padding-top: 5px;
+}
+
+.Philosophy-module__9U1jrW__factsLabel {
+  color: var(--muted-dim);
+  letter-spacing: .03em;
+  font-family: ui-monospace, SFMono-Regular, Cascadia Mono, monospace;
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.Philosophy-module__9U1jrW__factList {
+  margin: 14px 0 0;
+}
+
+.Philosophy-module__9U1jrW__fact {
+  border-bottom: 1px solid var(--line);
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 0;
+  display: flex;
+}
+
+.Philosophy-module__9U1jrW__fact:last-child {
+  border-bottom: 0;
+}
+
+.Philosophy-module__9U1jrW__fact dt {
+  color: var(--muted-dim);
+  letter-spacing: .035em;
+  font-family: ui-monospace, SFMono-Regular, Cascadia Mono, monospace;
+  font-size: 8.5px;
+  line-height: 1.35;
+}
+
+.Philosophy-module__9U1jrW__fact dd {
+  color: var(--fg);
+  letter-spacing: -.01em;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.Philosophy-module__9U1jrW__quote {
+  border-top: 1px solid var(--line);
+  max-width: 960px;
+  margin: clamp(40px, 5.4vw, 66px) 0 0;
+  padding-top: clamp(26px, 3.8vw, 42px);
+}
+
+.Philosophy-module__9U1jrW__sanskrit {
+  color: var(--fg);
+  font-family: var(--font-devanagari), "Nirmala UI", "Devanagari Sangam MN",
+    Georgia, serif;
+  letter-spacing: .005em;
+  text-wrap: pretty;
+  font-size: clamp(1.32rem, 2.3vw, 2rem);
+  font-weight: 400;
+  line-height: 1.85;
+}
+
+.Philosophy-module__9U1jrW__translation {
+  color: var(--muted-dim);
+  letter-spacing: .005em;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+@media (max-width: 1023px) {
+  .Philosophy-module__9U1jrW__body {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .Philosophy-module__9U1jrW__facts {
+    max-width: 520px;
+  }
+
+  .Philosophy-module__9U1jrW__factList {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 30px;
+    display: grid;
+  }
+
+  .Philosophy-module__9U1jrW__fact:nth-last-child(2) {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .Philosophy-module__9U1jrW__panel {
+    border-radius: 24px;
+    padding: 24px 20px 28px;
+  }
+
+  .Philosophy-module__9U1jrW__body {
+    margin-top: 28px;
+  }
+
+  .Philosophy-module__9U1jrW__paragraphs {
+    gap: 15px;
+  }
+
+  .Philosophy-module__9U1jrW__paragraphs p {
+    font-size: 14px;
+    line-height: 1.68;
+  }
+
+  .Philosophy-module__9U1jrW__paragraphs .Philosophy-module__9U1jrW__lead {
+    font-size: 15.5px;
+    line-height: 1.62;
+  }
+
+  .Philosophy-module__9U1jrW__factList {
+    grid-template-columns: 1fr;
+  }
+
+  .Philosophy-module__9U1jrW__fact:nth-last-child(2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .Philosophy-module__9U1jrW__quote {
+    margin-top: 34px;
+    padding-top: 24px;
+  }
+
+  .Philosophy-module__9U1jrW__sanskrit {
+    font-size: 1.14rem;
+    line-height: 1.9;
+  }
+
+  .Philosophy-module__9U1jrW__translation {
+    font-size: 11px;
+  }
+}
+
+/*# sourceMappingURL=components_Philosophy_module_css_1igg3k2._.single.css.map*/

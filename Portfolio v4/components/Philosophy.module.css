@@ -1,0 +1,221 @@
+.panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(30px, 5vw, 72px);
+  border: 1px solid var(--line);
+  border-radius: clamp(26px, 3vw, 40px);
+  background:
+    radial-gradient(
+      66% 86% at 100% 0%,
+      rgba(244, 63, 94, 0.11) 0%,
+      transparent 62%
+    ),
+    linear-gradient(152deg, #0d0b0f 0%, #0a090c 58%, #09080b 100%);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.pattern {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    radial-gradient(
+      circle,
+      rgba(245, 243, 239, 0.42) 1.2px,
+      transparent 1.45px
+    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='104' height='52' viewBox='0 0 104 52'%3E%3Cpath d='M18 17 L32 31 L46 17' fill='none' stroke='%23f43f5e' stroke-opacity='0.45' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position:
+    0 0,
+    0 0;
+  background-size:
+    14px 14px,
+    104px 52px;
+  opacity: 0.34;
+  -webkit-mask-image:
+    radial-gradient(48% 62% at 97% 2%, #000 0%, rgba(0, 0, 0, 0.3) 55%, transparent 78%),
+    linear-gradient(90deg, transparent 58%, rgba(0, 0, 0, 0.22) 78%, #000 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(48% 62% at 97% 2%, #000 0%, rgba(0, 0, 0, 0.3) 55%, transparent 78%),
+    linear-gradient(90deg, transparent 58%, rgba(0, 0, 0, 0.22) 78%, #000 100%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.62fr);
+  align-items: start;
+  gap: clamp(34px, 5vw, 82px);
+  margin-top: clamp(32px, 4.2vw, 52px);
+}
+
+.paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  max-width: 62ch;
+}
+
+.paragraphs p {
+  color: var(--muted);
+  font-size: clamp(14.5px, 1.22vw, 16px);
+  line-height: 1.74;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+.paragraphs .lead {
+  color: #d8d1cd;
+  font-size: clamp(16px, 1.45vw, 18px);
+  line-height: 1.66;
+}
+
+.facts {
+  padding-top: 5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.factsLabel {
+  color: var(--muted-dim);
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: 9px;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+}
+
+.factList {
+  margin: 14px 0 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.fact:last-child {
+  border-bottom: 0;
+}
+
+.fact dt {
+  color: var(--muted-dim);
+  font-family: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
+  font-size: 8.5px;
+  line-height: 1.35;
+  letter-spacing: 0.035em;
+}
+
+.fact dd {
+  margin: 0;
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.quote {
+  max-width: 960px;
+  margin: clamp(40px, 5.4vw, 66px) 0 0;
+  padding-top: clamp(26px, 3.8vw, 42px);
+  border-top: 1px solid var(--line);
+}
+
+.sanskrit {
+  color: var(--fg);
+  font-family: var(--font-devanagari), "Nirmala UI", "Devanagari Sangam MN",
+    Georgia, serif;
+  font-size: clamp(1.32rem, 2.3vw, 2rem);
+  font-weight: 400;
+  line-height: 1.85;
+  letter-spacing: 0.005em;
+  text-wrap: pretty;
+}
+
+.translation {
+  margin-top: 10px;
+  color: var(--muted-dim);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0.005em;
+}
+
+@media (max-width: 1023px) {
+  .body {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .facts {
+    max-width: 520px;
+  }
+
+  .factList {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 30px;
+  }
+
+  .fact:nth-last-child(2) {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .panel {
+    padding: 24px 20px 28px;
+    border-radius: 24px;
+  }
+
+  .body {
+    margin-top: 28px;
+  }
+
+  .paragraphs {
+    gap: 15px;
+  }
+
+  .paragraphs p {
+    font-size: 14px;
+    line-height: 1.68;
+  }
+
+  .paragraphs .lead {
+    font-size: 15.5px;
+    line-height: 1.62;
+  }
+
+  .factList {
+    grid-template-columns: 1fr;
+  }
+
+  .fact:nth-last-child(2) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .quote {
+    margin-top: 34px;
+    padding-top: 24px;
+  }
+
+  .sanskrit {
+    font-size: 1.14rem;
+    line-height: 1.9;
+  }
+
+  .translation {
+    font-size: 11px;
+  }
+}

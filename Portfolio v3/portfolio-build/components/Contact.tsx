@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import dynamic from "next/dynamic";
 import {
   ArrowUp,
   Check,
@@ -14,7 +15,11 @@ import {
   SpinnerGap,
   WarningCircle,
 } from "@phosphor-icons/react";
-import MoonlitPetals from "./MoonlitPetals";
+
+const MoonlitPetals = dynamic(() => import("./MoonlitPetals"), {
+  ssr: false,
+  loading: () => null,
+});
 
 const EMAIL = "hello.prashantbairagi@gmail.com";
 
@@ -36,6 +41,42 @@ export default function Contact() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
+  const [sceneEnabled, setSceneEnabled] = useState(false);
+  const sceneHostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (isMobile === false) {
+      setSceneEnabled(true);
+      return;
+    }
+    if (isMobile !== true || sceneEnabled) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setSceneEnabled(true);
+      return;
+    }
+    const host = sceneHostRef.current;
+    if (!host) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setSceneEnabled(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "700px 0px", threshold: 0 }
+    );
+    io.observe(host);
+    return () => io.disconnect();
+  }, [isMobile, sceneEnabled]);
 
   const validateForm = () => {
     const errors: Record<string, string> = {};
@@ -131,26 +172,32 @@ export default function Contact() {
       }
     >
       {/* ── MoonlitPetals background ── */}
-      <div className="absolute inset-0 z-0" aria-hidden="true">
-        <MoonlitPetals
-          background="#08090b"
-          blossomColor="#ffc900"
-          petals={85}
-          wind={28}
-          speed={85}
-          glow={50}
-          hover={60}
-          style={{
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            left: "-20%",
-            width: "100%",
-            height: "100%",
-            minWidth: 0,
-            minHeight: 0,
-          }}
-        />
+      <div ref={sceneHostRef} className="absolute inset-0 z-0" aria-hidden="true">
+        {sceneEnabled && (
+          <MoonlitPetals
+            background="#08090b"
+            blossomColor="#ffc900"
+            petals={85}
+            wind={28}
+            speed={85}
+            glow={50}
+            hover={60}
+            scale={isMobile === true ? 38 : 100}
+            dprCap={isMobile === true ? 1.4 : 2}
+            pauseOffscreen={isMobile === true}
+            advanced={isMobile === true ? { flowers: 2200, crownReach: 80 } : undefined}
+            style={{
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: isMobile === true ? "0%" : "-20%",
+              width: "100%",
+              height: "100%",
+              minWidth: 0,
+              minHeight: 0,
+            }}
+          />
+        )}
         {/* Fade trunk bottom-left, right edge, top edge */}
         <div
           className="pointer-events-none absolute inset-0"
@@ -447,8 +494,24 @@ export default function Contact() {
 
       {/* ── Footer strip — merged into contact, one line, no border ── */}
       <div className="shell relative z-10 flex flex-wrap items-center justify-between gap-4 pb-6">
-        <p className="display bg-gradient-to-b from-white/20 via-white/55 to-white/80 bg-clip-text text-[clamp(0.85rem,1.6vw,1.2rem)] text-transparent">
-          Built, shipped, and maintained.&nbsp;&nbsp;Kharcha Pani in Alpha Production.
+        <p
+          className="display min-w-0 max-w-full text-[clamp(2.2rem,4vw,3.6rem)]"
+          style={{
+            filter:
+              "drop-shadow(0.03em 0.03em 0 rgba(255,255,255,0.28)) drop-shadow(0.06em 0.06em 0 rgba(255,255,255,0.2)) drop-shadow(0.09em 0.09em 0 rgba(255,255,255,0.12)) drop-shadow(0 0.22em 0.3em rgba(0,0,0,0.65))",
+          }}
+        >
+          {["Built,", "shipped,", "and", "maintained.", "Kharcha", "Pani", "in", "Alpha", "Production."].map(
+            (word, index, words) => (
+              <span
+                key={`${word}-${index}`}
+                className="bg-gradient-to-b from-white/20 via-white/55 to-white/80 bg-clip-text text-transparent"
+              >
+                {word}
+                {index < words.length - 1 ? " " : ""}
+              </span>
+            )
+          )}
         </p>
         <button
           type="button"
