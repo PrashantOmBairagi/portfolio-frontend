@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
   },
   alternates: {
-    canonical: "./",
+    canonical: `${SITE_URL}/`,
   },
   appleWebApp: {
     capable: true,
@@ -96,7 +96,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "/",
+    url: `${SITE_URL}/`,
     siteName: "Prashant Bairagi",
     title: "Prashant Bairagi — Java Backend Engineer",
     description: SITE_DESCRIPTION,
@@ -124,13 +124,13 @@ const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   "@id": `${SITE_URL}/#profile`,
-  url: SITE_URL,
+  url: `${SITE_URL}/`,
   dateModified: SITE_LAST_MODIFIED.toISOString(),
   mainEntity: {
     "@type": "Person",
     "@id": `${SITE_URL}/#person`,
     name: SITE_NAME,
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     image: `${SITE_URL}/assets/prashant-cutout.webp`,
     jobTitle: "Java Backend Engineer",
     description:

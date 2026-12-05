@@ -353,6 +353,50 @@
   .console-panel:not([hidden]) {
     animation: console-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  /* Request trace — one packet, one hairline path, no glow. */
+  .trace-line {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+  }
+
+  .trace-packet,
+  .trace-trail {
+    position: absolute;
+    pointer-events: none;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .trace-packet {
+    width: 7px;
+    height: 7px;
+    background-color: var(--flag);
+  }
+
+  .trace-packet[data-returning="true"] {
+    background-color: var(--fg);
+  }
+
+  .trace-trail {
+    background-color: var(--flag);
+  }
+
+  .trace-trail[data-returning="true"] {
+    background-color: var(--line-strong);
+  }
+
+  @keyframes trace-check-in {
+    from {
+      transform: scale(0.7);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  .trace-check {
+    animation: trace-check-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 /* Native dialog backdrop for the certificate lightbox. */

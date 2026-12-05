@@ -8,8 +8,13 @@ import {
 } from "react";
 import Image from "next/image";
 import { ArrowDown, SpinnerGap, WarningCircle, X } from "@phosphor-icons/react";
+import { useReducedMotion } from "motion/react";
 import ClayRobot from "./ClayRobot";
 import JsonHighlight from "./JsonHighlight";
+import RequestTrace, {
+  TRACE_TIMINGS,
+  type TracePhase,
+} from "./RequestTrace";
 import { formatJsonResponse } from "../lib/json-highlight";
 
 const TABS = [
@@ -80,16 +85,46 @@ export default function Hero() {
   const [apiError, setApiError] = useState<string>("");
   const [apiStatus, setApiStatus] = useState<number | null>(null);
   const [apiLatency, setApiLatency] = useState<number | null>(null);
+  const [tracePhase, setTracePhase] = useState<TracePhase>("idle");
+  const [traceRun, setTraceRun] = useState(0);
+  const [traceElapsed, setTraceElapsed] = useState<number | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const apiButtonRef = useRef<HTMLButtonElement>(null);
+  const runRef = useRef(0);
+  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const reducedMotion = useReducedMotion() ?? false;
+
+  const clearTimers = () => {
+    timersRef.current.forEach((timer) => clearTimeout(timer));
+    timersRef.current = [];
+  };
+
+  const wait = (ms: number) =>
+    new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, ms);
+      timersRef.current.push(timer);
+    });
 
   const hitApi = async () => {
+    const run = ++runRef.current;
+
+    clearTimers();
     setApiState("loading");
     setApiError("");
     setApiStatus(null);
     setApiLatency(null);
+    setTraceElapsed(null);
+    setTraceRun(run);
+    setTracePhase("outbound");
 
-    const start = performance.now();
+    const started = performance.now();
+    const outboundMs = reducedMotion ? 0 : TRACE_TIMINGS.outbound;
+    const processingMs = reducedMotion ? 0 : TRACE_TIMINGS.processing;
+    const inboundMs = reducedMotion ? 0 : TRACE_TIMINGS.inbound;
+
+    const outboundDone = wait(outboundMs).then(() => {
+      if (run === runRef.current) setTracePhase("processing");
+    });
 
     try {
       const res = await fetch("/api/public-info", {
@@ -100,15 +135,32 @@ export default function Hero() {
       if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
 
       const data: unknown = await res.json();
-      const latency = Math.round(performance.now() - start);
+      const latency = Math.round(performance.now() - started);
 
+      await outboundDone;
+      await wait(processingMs);
+
+      if (run !== runRef.current) return;
+
+      setTracePhase("inbound");
+      await wait(inboundMs);
+
+      if (run !== runRef.current) return;
+
+      setTracePhase("done");
       setApiLatency(latency);
       setApiStatus(res.status);
       setApiResponse(formatJsonResponse(data));
+      setTraceElapsed(Math.round(performance.now() - started));
       setApiState("success");
     } catch (err) {
-      const latency = Math.round(performance.now() - start);
+      const latency = Math.round(performance.now() - started);
 
+      await outboundDone;
+
+      if (run !== runRef.current) return;
+
+      setTracePhase("error");
       setApiLatency(latency);
       setApiError(err instanceof Error ? err.message : "Request failed");
       setApiState("error");
@@ -153,6 +205,14 @@ export default function Hero() {
 
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [consoleOpen]);
+
+  useEffect(() => {
+    return () => {
+      runRef.current += 1;
+      timersRef.current.forEach((timer) => clearTimeout(timer));
+      timersRef.current = [];
+    };
+  }, []);
 
   const handleTabKeyDown = (
     event: ReactKeyboardEvent<HTMLButtonElement>,
@@ -284,7 +344,7 @@ export default function Hero() {
         <div className="shell relative z-20 flex flex-wrap items-center justify-between gap-4 py-3">
           <SocialLinks />
           <p className="font-mono text-[10px] tracking-[0.06em] text-muted">
-            Updated November 2026
+            Updated December 2026
           </p>
         </div>
       </div>
@@ -348,7 +408,7 @@ export default function Hero() {
                   aria-hidden="true"
                 />
               )}
-              <span>{apiState === "loading" ? "Sending" : "Send"}</span>
+              <span>{apiState === "loading" ? "Tracing" : "Send"}</span>
             </button>
           </div>
         </div>
@@ -358,7 +418,7 @@ export default function Hero() {
           hidden={!consoleOpen}
           role="region"
           aria-label="Public API console"
-          className="console-panel absolute inset-x-0 bottom-full border-t border-line bg-panel shadow-[0_-12px_40px_rgba(13,15,20,0.08)]"
+          className="console-panel absolute inset-x-0 bottom-full max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-line bg-panel shadow-[0_-12px_40px_rgba(13,15,20,0.08)]"
         >
           <div className="shell">
             <div className="flex h-12 items-center justify-between gap-4 border-b border-line">
@@ -402,11 +462,7 @@ export default function Hero() {
 
               <div className="flex items-center gap-2">
                 <span className="hidden font-mono text-[9px] uppercase tracking-[0.16em] text-muted sm:block">
-                  {apiState === "success"
-                    ? `${apiStatus ?? 200} OK / ${apiLatency ?? 0} ms`
-                    : activeTab === "api"
-                      ? "v1 / JSON"
-                      : "3NF / Relational"}
+                  {activeTab === "api" ? "v1 / JSON" : "3NF / Relational"}
                 </span>
 
                 <button
@@ -420,122 +476,154 @@ export default function Hero() {
               </div>
             </div>
 
-            <div className="h-[16rem] sm:h-[18rem]">
+            <div
+              className={
+                activeTab === "api"
+                  ? "h-[26rem] sm:h-[27rem]"
+                  : "h-[16rem] sm:h-[18rem]"
+              }
+            >
               <div
                 id="hero-panel-api"
                 role="tabpanel"
                 aria-labelledby="hero-tab-api"
                 aria-busy={apiState === "loading"}
                 hidden={activeTab !== "api"}
-                className="h-full"
+                className="flex h-full flex-col"
               >
                 <p role="status" aria-live="polite" className="sr-only">
                   {apiState === "idle" && "No request in flight"}
-                  {apiState === "loading" && "Request in flight"}
+                  {apiState === "loading" &&
+                    "Request in flight, tracing six hops"}
                   {apiState === "success" &&
-                    `Response ${apiStatus ?? 200} OK in ${apiLatency ?? 0} milliseconds`}
+                    `Response received in ${apiLatency ?? 0} milliseconds`}
                   {apiState === "error" && `Request failed: ${apiError}`}
                 </p>
 
-                {apiState === "idle" && (
-                  <div className="flex h-full flex-col justify-between p-4 sm:p-5">
-                    <div className="min-h-0 overflow-y-auto">
-                      <p className="label">Request</p>
-                      <pre className="mt-3 whitespace-pre-wrap break-all font-mono text-[11px] leading-[1.8] text-fg">
-                        <span className="font-semibold text-flag-text">GET</span> {API_ENDPOINT}
-                        {"\n"}
-                        <span className="text-muted">
-                          Accept: application/json
-                        </span>
-                      </pre>
-                      <p className="mt-3 max-w-[54ch] font-sans text-[13px] leading-relaxed text-muted">
-                        Reads the live service metadata from the Spring Boot
-                        backend on AWS, proxied through this site.
-                      </p>
-                    </div>
+                <RequestTrace
+                  visible={consoleOpen && activeTab === "api"}
+                  phase={tracePhase}
+                  runId={traceRun}
+                  latencyMs={apiLatency}
+                  elapsedMs={traceElapsed}
+                />
 
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                      <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
-                        Kharcha Pani / public info
-                      </span>
+                <div className="min-h-0 flex-1">
+                  {apiState === "idle" && (
+                    <div className="flex h-full flex-col justify-between p-4 sm:p-5">
+                      <div className="min-h-0 overflow-y-auto">
+                        <p className="label">Request</p>
+                        <pre className="mt-2 whitespace-pre-wrap break-all font-mono text-[10px] leading-[1.8] text-fg sm:text-[11px]">
+                          <span className="font-semibold text-flag-text">GET</span> {API_ENDPOINT}
+                          {"\n"}
+                          <span className="text-muted">
+                            Accept: application/json
+                          </span>
+                        </pre>
+                        <p className="mt-2 max-w-[60ch] font-sans text-[12px] leading-relaxed text-muted sm:text-[13px]">
+                          Reads the live service metadata from the Spring Boot
+                          backend on AWS, proxied through this site.
+                        </p>
+                      </div>
+
+                      <div className="mt-3 border-t border-line pt-3">
+                        <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">
+                          Kharcha Pani / public info
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {apiState === "loading" && (
+                    <div className="flex h-full flex-col justify-between p-4 sm:p-5">
+                      <div className="min-h-0 overflow-y-auto">
+                        <p className="label">Request</p>
+                        <pre className="mt-2 whitespace-pre-wrap break-all font-mono text-[10px] leading-[1.8] text-fg sm:text-[11px]">
+                          <span className="font-semibold text-flag-text">GET</span> {API_ENDPOINT}
+                          {"\n"}
+                          <span className="text-muted">
+                            Accept: application/json
+                          </span>
+                        </pre>
+                      </div>
+
+                      <div className="border-t border-line pt-3">
+                        <div className="flex items-center gap-2">
+                          <SpinnerGap
+                            size={14}
+                            className="animate-spin text-flag-text"
+                            aria-hidden="true"
+                          />
+                          <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-fg">
+                            In flight
+                          </span>
+                          <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.1em] text-muted">
+                            response held
+                          </span>
+                        </div>
+                        <p className="mt-2 max-w-[60ch] font-sans text-[12px] leading-relaxed text-muted sm:text-[13px]">
+                          The packet is slowed down so each hop is visible. The
+                          latency reported at the end is the real round trip.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {apiState === "error" && (
+                    <div className="flex h-full flex-col justify-center p-4 sm:p-5">
+                      <div className="flex items-center gap-2">
+                        <WarningCircle
+                          size={16}
+                          className="text-danger"
+                          aria-hidden="true"
+                        />
+                        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-danger">
+                          Request failed
+                        </p>
+                      </div>
+
+                      <p className="mt-3 max-w-[60ch] font-sans text-[13px] leading-relaxed text-muted">
+                        {apiError}
+                      </p>
+
+                      {apiLatency !== null && (
+                        <p className="mt-2 font-mono text-[10px] tabular text-muted">
+                          {apiLatency} ms
+                        </p>
+                      )}
+
                       <button
                         type="button"
                         onClick={hitApi}
-                        className="inline-flex min-h-11 items-center font-mono text-[10px] uppercase tracking-[0.14em] text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-flag"
+                        className="mt-4 inline-flex min-h-11 w-fit items-center font-mono text-[10px] uppercase tracking-[0.14em] text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-flag"
                       >
-                        Send request
+                        Retry
                       </button>
                     </div>
-                  </div>
-                )}
+                  )}
 
-                {apiState === "loading" && (
-                  <div className="flex h-full flex-col items-center justify-center gap-3 px-4">
-                    <SpinnerGap
-                      size={18}
-                      className="animate-spin text-flag-text"
-                      aria-hidden="true"
-                    />
-                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-                      Request in flight
-                    </p>
-                  </div>
-                )}
+                  {apiState === "success" && (
+                    <div className="flex h-full min-h-0 flex-col">
+                      <div className="flex min-h-10 items-center gap-2 border-b border-line px-4 font-mono text-[10px] uppercase tracking-[0.12em]">
+                        <span className="tick" aria-hidden="true" />
+                        <span className="text-fg">{apiStatus ?? 200} OK</span>
+                        <span className="text-muted" aria-hidden="true">
+                          /
+                        </span>
+                        <span className="tabular text-muted">
+                          {apiLatency !== null ? `${apiLatency} ms` : "0 ms"}
+                        </span>
+                        <span className="ml-auto hidden text-muted sm:inline">
+                          Kharcha Pani
+                        </span>
+                      </div>
 
-                {apiState === "error" && (
-                  <div className="flex h-full flex-col justify-center p-4 sm:p-5">
-                    <div className="flex items-center gap-2">
-                      <WarningCircle
-                        size={16}
-                        className="text-danger"
-                        aria-hidden="true"
-                      />
-                      <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-danger">
-                        Request failed
-                      </p>
+                      <pre className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap break-words p-4 font-mono text-[10px] leading-[1.7] text-fg sm:text-[11px]">
+                        <JsonHighlight json={apiResponse} />
+                      </pre>
                     </div>
-
-                    <p className="mt-3 max-w-[54ch] font-sans text-[13px] leading-relaxed text-muted">
-                      {apiError}
-                    </p>
-
-                    {apiLatency !== null && (
-                      <p className="mt-2 font-mono text-[10px] tabular text-muted">
-                        {apiLatency} ms
-                      </p>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={hitApi}
-                      className="mt-5 inline-flex min-h-11 w-fit items-center font-mono text-[10px] uppercase tracking-[0.14em] text-fg underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-flag"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                )}
-
-                {apiState === "success" && (
-                  <div className="flex h-full min-h-0 flex-col">
-                    <div className="flex min-h-11 items-center gap-2 border-b border-line px-4 font-mono text-[10px] uppercase tracking-[0.12em]">
-                      <span className="tick" aria-hidden="true" />
-                      <span className="text-fg">{apiStatus ?? 200} OK</span>
-                      <span className="text-muted" aria-hidden="true">
-                        /
-                      </span>
-                      <span className="tabular text-muted">
-                        {apiLatency !== null ? `${apiLatency} ms` : "0 ms"}
-                      </span>
-                      <span className="ml-auto hidden text-muted sm:inline">
-                        Kharcha Pani
-                      </span>
-                    </div>
-
-                    <pre className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap break-words p-4 font-mono text-[11px] leading-[1.7] text-fg sm:text-[12px]">
-                      <JsonHighlight json={apiResponse} />
-                    </pre>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
               <div

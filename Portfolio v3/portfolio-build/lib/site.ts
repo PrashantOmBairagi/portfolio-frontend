@@ -13,4 +13,4 @@ export const SITE_DESCRIPTION =
  * Update this when the page's main content changes. Google ignores
  * `<lastmod>` when it looks auto-generated on every request.
  */
-export const SITE_LAST_MODIFIED = new Date("2026-11-27T00:00:00.000Z");
+export const SITE_LAST_MODIFIED = new Date("2026-12-04T00:00:00.000Z");

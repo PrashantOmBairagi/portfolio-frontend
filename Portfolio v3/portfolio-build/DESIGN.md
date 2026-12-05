@@ -96,8 +96,11 @@ Surface map — do not swap:
   The live API console is a compact bottom rail (`Live API` / `Schema` / `Send`)
   that expands upward, styled like a service terminal (no traffic-light dots).
   Preserve tabs, JSON highlight, schema image, loading/error/success states, and
-  Escape-to-close with focus return. The disc sits behind the subject, never over
-  the face.
+  Escape-to-close with focus return. The Live API tab carries the request trace:
+  six SVG nodes (device → modem → DNS → AWS VPC → Nginx → Spring Boot), a dilated
+  packet on a hairline path, and the real round-trip latency. It is the one
+  authored motion moment; it runs only while a request is in flight and respects
+  reduced motion. The disc sits behind the subject, never over the face.
 - **TechStrip**: a specimen shelf, not 8 identical cards. Single horizontal manifest
   with hairline dividers on paper; numbers `01–08`; official SVG marks at 24px;
   name in sans, category in mono. Hover = yellow underline, nothing moves.

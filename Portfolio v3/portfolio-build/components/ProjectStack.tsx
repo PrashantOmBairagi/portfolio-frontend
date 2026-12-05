@@ -57,7 +57,7 @@ const PROJECTS: Project[] = [
     imageAlt: "Kharcha Pani Production Logo",
     metrics: [
       { label: "Active Users", value: "40+", provenance: "Internal user registry / Verified Q3 2026" },
-      { label: "REST Endpoints", value: "12+", provenance: "OpenAPI / Swagger spec / Tested" },
+      { label: "REST Endpoints", value: "20+", provenance: "OpenAPI / Swagger spec / Tested" },
       { label: "Auth", value: "Stateless JWT", provenance: "HMAC-SHA256 / Bearer tokens" },
       { label: "Hosting", value: "AWS EC2", provenance: "ap-south-1 / Dockerized" },
     ],
