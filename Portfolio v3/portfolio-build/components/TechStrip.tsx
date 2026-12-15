@@ -51,14 +51,14 @@ export default function TechStrip() {
   return (
     <section
       aria-labelledby="stack-heading"
-      className="surface-paper border-y border-line py-12 sm:py-14"
+      className="surface-paper border-y border-line py-10 sm:py-12"
     >
       <div className="shell">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-3">
             <h2
               id="stack-heading"
-              className="font-serif text-[1.6rem] font-bold leading-tight tracking-[-0.02em] text-fg"
+              className="font-display text-[1.7rem] font-bold leading-[1.05] tracking-[-0.03em] text-fg"
             >
               Core Stack
             </h2>

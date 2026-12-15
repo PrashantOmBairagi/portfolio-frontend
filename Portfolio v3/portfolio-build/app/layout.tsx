@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import {
   Archivo,
+  Hanken_Grotesk,
   IBM_Plex_Mono,
-  Space_Grotesk,
   Noto_Serif_Devanagari,
 } from "next/font/google";
 import MotionProvider from "@/components/MotionProvider";
 import {
+  SITE_CANONICAL_URL,
   SITE_DESCRIPTION,
   SITE_LAST_MODIFIED,
   SITE_NAME,
@@ -18,14 +19,14 @@ import "./globals.css";
 const archivo = Archivo({
   variable: "--font-archivo",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["600", "700"],
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-newsreader",
+const hankenGrotesk = Hanken_Grotesk({
+  variable: "--font-hanken",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -80,9 +81,6 @@ export const metadata: Metadata = {
     icon: "/assets/favicon.svg",
     shortcut: "/favicon.ico",
   },
-  alternates: {
-    canonical: `${SITE_URL}/`,
-  },
   appleWebApp: {
     capable: true,
     title: "Prashant Bairagi",
@@ -96,7 +94,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: `${SITE_URL}/`,
     siteName: "Prashant Bairagi",
     title: "Prashant Bairagi — Java Backend Engineer",
     description: SITE_DESCRIPTION,
@@ -123,14 +120,14 @@ export const metadata: Metadata = {
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
-  "@id": `${SITE_URL}/#profile`,
-  url: `${SITE_URL}/`,
+  "@id": `${SITE_CANONICAL_URL}#profile`,
+  url: SITE_CANONICAL_URL,
   dateModified: SITE_LAST_MODIFIED.toISOString(),
   mainEntity: {
     "@type": "Person",
-    "@id": `${SITE_URL}/#person`,
+    "@id": `${SITE_CANONICAL_URL}#person`,
     name: SITE_NAME,
-    url: `${SITE_URL}/`,
+    url: SITE_CANONICAL_URL,
     image: `${SITE_URL}/assets/prashant-cutout.webp`,
     jobTitle: "Java Backend Engineer",
     description:
@@ -171,8 +168,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${archivo.variable} ${spaceGrotesk.variable} ${plexMono.variable} ${notoSerifDevanagari.variable}`}
+      className={`${archivo.variable} ${hankenGrotesk.variable} ${plexMono.variable} ${notoSerifDevanagari.variable}`}
     >
+      <head>
+        {/*
+          Next's Metadata API collapses a root URL back to its origin, which
+          drops the trailing slash from `rel="canonical"` and `og:url`. Declare
+          both explicitly so HTML matches the JSON-LD, sitemap, and robots URLs.
+        */}
+        <link rel="canonical" href={SITE_CANONICAL_URL} />
+        <meta property="og:url" content={SITE_CANONICAL_URL} />
+      </head>
       <body className="antialiased">
         <script
           type="application/ld+json"

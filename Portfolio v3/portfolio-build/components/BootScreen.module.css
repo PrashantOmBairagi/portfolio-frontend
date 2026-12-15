@@ -1,0 +1,109 @@
+.boot {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 clamp(20px, 5vw, 64px);
+  overflow: hidden;
+  background: #000;
+  color: #f5f3ef;
+  animation:
+    bootWipe 880ms cubic-bezier(0.4, 0, 0.2, 1) 2080ms both,
+    bootFailsafe 1ms 6000ms forwards;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: clamp(180px, 18vw, 220px);
+}
+
+.track {
+  display: block;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  background: rgba(255, 201, 0, 0.22);
+}
+
+.fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--flag, #ffc900);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation: bootFill 1960ms linear both;
+  will-change: transform;
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono), ui-monospace, "SFMono-Regular", monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-align: center;
+  color: rgba(245, 243, 239, 0.6);
+}
+
+@keyframes bootFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes bootWipe {
+  from {
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+  }
+  to {
+    transform: translate3d(0, -100%, 0);
+    visibility: hidden;
+  }
+}
+
+@keyframes bootFailsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@keyframes bootFade {
+  from {
+    opacity: 1;
+    visibility: visible;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot {
+    animation:
+      bootFade 240ms linear 2080ms forwards,
+      bootFailsafe 1ms 6000ms forwards;
+    animation-duration: 240ms, 1ms !important;
+  }
+
+  .fill {
+    animation: none;
+    transform: scaleX(1);
+  }
+}

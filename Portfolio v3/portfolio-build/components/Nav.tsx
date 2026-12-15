@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { DownloadSimple, List, X } from "@phosphor-icons/react";
+import ScribbleLoopNav from "@/components/ui/scribble-loop-nav";
 
 const NAV_LINKS = [
   { label: "Projects", href: "#projects", id: "projects" },
@@ -11,6 +12,9 @@ const NAV_LINKS = [
   { label: "Credentials", href: "#certifications", id: "certifications" },
   { label: "Contact", href: "#contact", id: "contact" },
 ] as const;
+
+const NAV_ITEMS = NAV_LINKS.map((link) => link.label);
+const NAV_HREFS = NAV_LINKS.map((link) => link.href);
 
 export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -78,7 +82,7 @@ export default function Nav() {
   }, [menuOpen]);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 768px)");
+    const desktop = window.matchMedia("(min-width: 1024px)");
     const handleDesktop = (event: MediaQueryListEvent) => {
       if (event.matches) setMenuOpen(false);
     };
@@ -86,9 +90,6 @@ export default function Nav() {
     desktop.addEventListener("change", handleDesktop);
     return () => desktop.removeEventListener("change", handleDesktop);
   }, []);
-
-  const resumeClasses =
-    "btn btn-secondary px-4 font-sans text-[12px] font-medium normal-case tracking-normal";
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
@@ -114,53 +115,50 @@ export default function Nav() {
           <a
             href="#main"
             className="inline-flex min-h-11 shrink-0 items-center"
-            aria-label="Prashant Bairagi, Java / Backend, back to top"
+            aria-label="Prashant Bairagi, open for backend or full stack roles, back to top"
           >
             <span className="flex flex-col items-start justify-center">
-              <span className="bg-flag px-1.5 py-0.5 font-sans text-[13px] font-bold uppercase leading-none tracking-[0.12em] text-flag-ink">
+              <span className="bg-flag px-1.5 py-0.5 font-display text-[13px] font-bold uppercase leading-none tracking-[0.12em] text-flag-ink">
                 Prashant Bairagi
               </span>
               <span className="mt-1 hidden font-mono text-[9px] font-medium uppercase leading-none tracking-[0.18em] text-muted sm:block">
-                Java / Backend
+                Open for backend or full stack roles
               </span>
             </span>
           </a>
 
-          <ul
-            role="list"
-            className="hidden items-center gap-5 md:flex lg:gap-6"
-          >
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.id;
+          <div className="hidden h-full min-w-0 flex-1 items-center justify-center lg:flex">
+            <ScribbleLoopNav
+              theme="light"
+              background="transparent"
+              textColor="var(--muted)"
+              activeTextColor="var(--fg)"
+              strokeColor="var(--flag)"
+              items={NAV_ITEMS}
+              hrefs={NAV_HREFS}
+              active={NAV_LINKS.findIndex((link) => link.id === activeSection) + 1}
+              size={13}
+              gap={24}
+              strokeWidth={3}
+              speed={32}
+              stretch={35}
+              wobble={50}
+              leave="return"
+              demo
+              font={{
+                fontFamily: "var(--font-sans)",
+                fontWeight: 400,
+                letterSpacing: "0",
+              }}
+              style={{ height: "100%", minHeight: 0 }}
+            />
+          </div>
 
-              return (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    aria-current={isActive ? "location" : undefined}
-                    className={`inline-flex min-h-11 items-center font-sans text-[13px] transition-colors duration-150 ${
-                      isActive
-                        ? "text-fg underline-flag"
-                        : "text-muted hover:text-fg"
-                    }`}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <span className="tag hidden lg:inline-flex">
-              <span className="tick" aria-hidden="true" />
-              <span>Open to backend roles</span>
-            </span>
-
+          <div className="flex shrink-0 items-center">
             <a
               href="/assets/resume.pdf"
               download="Prashant_Bairagi_Resume.pdf"
-              className={`hidden sm:inline-flex ${resumeClasses}`}
+              className="hidden min-h-11 items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-muted transition-colors duration-150 hover:text-fg sm:inline-flex"
             >
               <DownloadSimple size={14} aria-hidden="true" />
               <span>Resume</span>
@@ -171,7 +169,7 @@ export default function Nav() {
               ref={menuButtonRef}
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-muted transition-colors duration-150 hover:border-line-strong hover:text-fg lg:hidden"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-navigation"
@@ -191,7 +189,7 @@ export default function Nav() {
         aria-label="Mobile navigation"
         inert={!menuOpen}
         aria-hidden={!menuOpen}
-        className={`fixed inset-x-0 bottom-0 top-16 z-40 border-t border-line bg-surface transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden ${
+        className={`fixed inset-x-0 bottom-0 top-16 z-40 border-t border-line bg-surface transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] lg:hidden ${
           menuOpen
             ? "visible translate-y-0"
             : "pointer-events-none invisible -translate-y-2"
@@ -223,16 +221,16 @@ export default function Nav() {
             <div className="border-t border-line pt-4">
               <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
                 <span className="tick" aria-hidden="true" />
-                Open to backend roles
+                Open for backend or full stack roles
               </p>
 
               <a
                 href="/assets/resume.pdf"
                 download="Prashant_Bairagi_Resume.pdf"
                 onClick={() => setMenuOpen(false)}
-                className={`mt-4 inline-flex w-full ${resumeClasses}`}
+                className="mt-2 inline-flex min-h-11 w-full items-center gap-2 font-sans text-[15px] text-muted transition-colors duration-150 hover:text-fg"
               >
-                <DownloadSimple size={14} aria-hidden="true" />
+                <DownloadSimple size={16} aria-hidden="true" />
                 <span>Download resume</span>
               </a>
             </div>

@@ -481,15 +481,15 @@ export default function ProjectStack() {
   const featuredTitleId = `project-${featuredProject.id}-title`;
 
   return (
-    <section id="projects" className="surface-canvas relative py-24 sm:py-32">
+    <section id="projects" className="surface-canvas relative py-28 sm:py-36">
       <div className="shell">
         <header className="flex flex-col gap-6 pb-8 md:flex-row md:items-end md:justify-between md:gap-12">
           <div>
-            <h2 className="max-w-[18ch] font-serif text-[2.25rem] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[2.9rem] lg:text-[3.2rem]">
+            <h2 className="max-w-[18ch] font-display text-[2.4rem] leading-[0.98] tracking-[-0.03em] text-fg sm:text-[3.1rem] sm:tracking-[-0.035em] lg:text-[3.8rem]">
               Actual work, running in production.
             </h2>
           </div>
-          <p className="max-w-[38ch] font-sans text-[14px] leading-relaxed text-muted md:text-right">
+          <p className="max-w-[38ch] font-sans text-[15px] leading-[1.65] text-muted md:text-right">
             Built for production, not as tutorials or demo apps.{" "}
             <span className="text-fg">Maintained systems with active users.</span>
           </p>
@@ -522,7 +522,7 @@ export default function ProjectStack() {
                 <div className="min-w-0">
                   <h3
                     id={featuredTitleId}
-                    className="font-serif text-[2rem] leading-[1.04] tracking-[-0.02em] text-fg sm:text-[2.35rem]"
+                    className="font-display text-[2.15rem] leading-[1.0] tracking-[-0.03em] text-fg sm:text-[2.6rem]"
                   >
                     {featuredProject.title}
                   </h3>
@@ -532,7 +532,7 @@ export default function ProjectStack() {
                 </div>
               </div>
 
-              <p className="mt-6 max-w-[70ch] text-[14.5px] leading-relaxed text-muted">
+              <p className="mt-6 max-w-[70ch] text-[15px] leading-[1.7] text-muted">
                 {featuredProject.description}
               </p>
 
@@ -618,7 +618,7 @@ export default function ProjectStack() {
                     <div className="min-w-0">
                       <h3
                         id={titleId}
-                        className="font-serif text-[1.85rem] leading-[1.06] tracking-[-0.02em] text-fg sm:text-[2.1rem]"
+                        className="font-display text-[2rem] leading-[1.02] tracking-[-0.03em] text-fg sm:text-[2.3rem]"
                       >
                         {project.title}
                       </h3>
@@ -628,7 +628,7 @@ export default function ProjectStack() {
                     </div>
                   </div>
 
-                  <p className="mt-6 text-[14.5px] leading-relaxed text-muted">
+                  <p className="mt-6 text-[15px] leading-[1.7] text-muted">
                     {project.description}
                   </p>
 

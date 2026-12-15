@@ -1,6 +1,12 @@
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.prashantbairagi.tech"
-).replace(/\/$/, "");
+/**
+ * Canonical production origin. Do not make this environment-dependent:
+ * previews and alternate hosts redirect or noindex, so every canonical
+ * signal must always point at the www host.
+ */
+export const SITE_URL = "https://www.prashantbairagi.tech";
+
+/** Canonical home URL (trailing slash included). */
+export const SITE_CANONICAL_URL = `${SITE_URL}/`;
 
 export const SITE_NAME = "Prashant Bairagi";
 

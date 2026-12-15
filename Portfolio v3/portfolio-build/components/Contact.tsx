@@ -169,10 +169,10 @@ export default function Contact() {
         <div className="lg:ml-auto lg:w-[56%]">
 
           {/* Heading */}
-          <h2 id="contact-title" className="display text-4xl text-fg sm:text-5xl">
+          <h2 id="contact-title" className="display text-5xl text-fg sm:text-6xl">
             Let&apos;s talk.
           </h2>
-          <p className="mt-2 max-w-[50ch] text-[14px] leading-relaxed text-muted">
+          <p className="mt-2 max-w-[50ch] text-[15px] leading-[1.65] text-muted">
             Backend roles, internships, or a service that needs fixing. Email is
             the fastest way to reach me; I reply to every message.
           </p>
@@ -182,7 +182,7 @@ export default function Contact() {
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${EMAIL}`}
-                className="inline-flex min-h-10 items-center break-all font-serif text-[18px] leading-snug tracking-[-0.01em] text-fg hover:underline hover:decoration-flag hover:decoration-2 hover:underline-offset-4 focus-visible:underline focus-visible:decoration-flag focus-visible:decoration-2 focus-visible:underline-offset-4 sm:text-[20px]"
+                className="inline-flex min-h-10 items-center break-all font-sans text-[17px] font-semibold leading-snug tracking-[-0.01em] text-fg hover:underline hover:decoration-flag hover:decoration-2 hover:underline-offset-4 focus-visible:underline focus-visible:decoration-flag focus-visible:decoration-2 focus-visible:underline-offset-4 sm:text-[19px]"
               >
                 {EMAIL}
               </a>
@@ -262,7 +262,7 @@ export default function Contact() {
                   className="mt-5 border border-line bg-panel px-6 py-8 sm:px-8"
                 >
                   <span className="tick block h-2.5 w-2.5" aria-hidden="true" />
-                  <h3 className="mt-4 font-serif text-2xl text-fg sm:text-3xl">Message sent</h3>
+                  <h3 className="mt-4 font-display text-2xl tracking-[-0.03em] text-fg sm:text-3xl">Message sent</h3>
                   <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-muted">
                     Got it. I&apos;ll get back to you at the email address you left.
                   </p>
@@ -277,7 +277,7 @@ export default function Contact() {
               ) : status === "error" ? (
                 <div role="alert" className="mt-5 border border-line bg-panel px-6 py-8 sm:px-8">
                   <WarningCircle size={20} weight="bold" className="text-danger" aria-hidden="true" />
-                  <h3 className="mt-4 font-serif text-2xl text-fg sm:text-3xl">Couldn&apos;t send</h3>
+                  <h3 className="mt-4 font-display text-2xl tracking-[-0.03em] text-fg sm:text-3xl">Couldn&apos;t send</h3>
                   <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-muted">
                     Something went wrong reaching the server. Use the email fallback; it goes to the same inbox.
                   </p>
@@ -447,7 +447,7 @@ export default function Contact() {
 
       {/* ── Footer strip — merged into contact, one line, no border ── */}
       <div className="shell relative z-10 flex flex-wrap items-center justify-between gap-4 pb-6">
-        <p className="display bg-gradient-to-b from-white/20 via-white/55 to-white/80 bg-clip-text text-[clamp(0.85rem,1.6vw,1.2rem)] text-transparent">
+        <p className="font-display text-[clamp(0.9rem,1.6vw,1.2rem)] font-semibold tracking-[-0.02em] text-muted">
           Built, shipped, and maintained.&nbsp;&nbsp;Kharcha Pani in Alpha Production.
         </p>
         <button

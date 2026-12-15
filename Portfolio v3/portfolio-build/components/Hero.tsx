@@ -256,7 +256,7 @@ export default function Hero() {
               Prashant Bairagi
             </h1>
 
-            <p className="mt-3 font-serif text-[1.45rem] font-semibold leading-[1.2] tracking-[-0.02em] text-fg sm:text-[1.75rem] lg:text-[2rem]">
+            <p className="mt-3 font-display text-[1.45rem] font-semibold leading-[1.15] tracking-[-0.025em] text-fg sm:text-[1.75rem] lg:text-[2rem]">
               Building backend systems with Java
               <span className="text-flag">.</span>
             </p>

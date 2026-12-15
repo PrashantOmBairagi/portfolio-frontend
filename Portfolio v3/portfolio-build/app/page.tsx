@@ -1,3 +1,4 @@
+import BootScreen from "@/components/BootScreen";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import TechStrip from "@/components/TechStrip";
@@ -11,6 +12,7 @@ import Footer from "@/components/Footer";
 export default function Home() {
   return (
     <>
+      <BootScreen />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-flag focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-medium focus:text-flag-ink"

@@ -39,7 +39,7 @@ export default function About() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="surface-canvas pt-24 sm:pt-28"
+      className="surface-canvas pt-28 sm:pt-32"
     >
       <div className="shell">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
@@ -47,9 +47,10 @@ export default function About() {
           <div className="lg:col-span-5">
             <h2
               id="about-heading"
-              className="display text-[2.5rem] text-fg sm:text-[3rem] lg:text-[3.5rem]"
+              className="display text-[2.7rem] text-fg sm:text-[3.3rem] lg:text-[3.9rem]"
             >
-              Hardware brain, server-side heart.
+              Hardware brain,{" "}
+              <span className="whitespace-nowrap">server-side</span> heart.
             </h2>
 
             <dl className="mt-10 border-t border-line">
@@ -65,7 +66,7 @@ export default function About() {
                     <span className="label">{label}</span>
                   </dt>
                   <dd className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pl-7">
-                    <span className="font-sans text-[13.5px] leading-snug text-fg">
+                    <span className="font-sans text-[14px] leading-snug text-fg">
                       {value}
                     </span>
                     {year && (
@@ -119,23 +120,18 @@ export default function About() {
       </div>
 
       {/* Full-bleed sukti slip */}
-      <div className="mt-16 bg-flag text-flag-ink sm:mt-20">
-        <div className="shell py-12 sm:py-16">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:gap-8">
-            <p className="font-mono text-[10px] font-medium uppercase leading-relaxed tracking-[0.16em] text-flag-ink md:col-span-3">
-              Sukti / Sanskrit
-            </p>
-
-            <div className="md:col-span-9">
-              <p className="font-devanagari text-[1.5rem] leading-[1.8] text-flag-ink sm:text-[1.75rem] lg:text-[2rem]">
-                {SUKTI_DEVANAGARI}
-              </p>
-              <p className="mt-5 font-sans text-[13px] italic leading-relaxed text-flag-ink/80">
-                &ldquo;Effort, courage, patience, intellect, strength, and
-                valor.&rdquo;
-              </p>
-            </div>
-          </div>
+      <div className="mt-20 bg-flag text-flag-ink sm:mt-24">
+        <div className="shell py-10 sm:py-12 md:py-14 xl:py-7">
+          <p
+            lang="sa"
+            className="font-devanagari text-[2.25rem] leading-[1.35] text-flag-ink sm:text-[2.625rem] lg:text-[3rem]"
+          >
+            {SUKTI_DEVANAGARI}
+          </p>
+          <p className="mt-5 font-sans text-[13px] leading-relaxed text-flag-ink/80">
+            &ldquo;Effort, courage, patience, intellect, strength, and
+            valor.&rdquo;
+          </p>
         </div>
       </div>
     </section>

@@ -156,11 +156,11 @@ export default function Certifications() {
   const SelectedIcon = selectedCert?.icon;
 
   return (
-    <section id="certifications" className="surface-paper relative py-24 sm:py-28">
+    <section id="certifications" className="surface-paper relative py-20 sm:py-24">
       <div className="shell">
         <header className="flex flex-col gap-5 pb-8 md:flex-row md:items-end md:justify-between md:gap-12">
           <div>
-            <h2 className="font-serif text-[2.1rem] leading-[1.02] tracking-[-0.02em] text-fg sm:text-[2.75rem]">
+            <h2 className="font-display text-[2.3rem] leading-[0.99] tracking-[-0.03em] text-fg sm:text-[3rem] sm:tracking-[-0.035em]">
               Courses I finished.
             </h2>
           </div>
@@ -190,7 +190,7 @@ export default function Certifications() {
                   </button>
 
                   <div className="min-w-0 lg:col-span-5">
-                    <h3 className="font-serif text-[1.18rem] leading-[1.18] tracking-[-0.01em] text-fg sm:text-[1.3rem]">
+                    <h3 className="font-display text-[1.25rem] leading-[1.15] tracking-[-0.025em] text-fg sm:text-[1.4rem]">
                       {cert.title}
                     </h3>
                     <p className="mt-1 font-mono text-[10.5px] leading-relaxed text-muted lg:hidden">
@@ -275,7 +275,7 @@ export default function Certifications() {
                   </p>
                   <h4
                     id="cert-dialog-title"
-                    className="mt-1 font-serif text-[1.1rem] leading-tight tracking-[-0.01em] text-fg sm:text-[1.3rem]"
+                    className="mt-1 font-display text-[1.2rem] leading-tight tracking-[-0.025em] text-fg sm:text-[1.4rem]"
                   >
                     {selectedCert.title}
                   </h4>

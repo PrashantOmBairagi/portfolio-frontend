@@ -92,13 +92,13 @@ export default function SkillsBento() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="surface-paper border-y border-line py-24 sm:py-28"
+      className="surface-paper border-y border-line py-20 sm:py-24"
     >
       <div className="shell">
         <header className="grid gap-6 pb-10 sm:pb-12 lg:grid-cols-12 lg:items-end">
           <h2
             id="skills-heading"
-            className="display text-[2.5rem] text-fg sm:text-5xl lg:col-span-7 lg:text-[3.5rem]"
+            className="display text-[2.7rem] text-fg sm:text-[3.3rem] lg:col-span-7 lg:text-[4rem]"
           >
             The stack, annotated.
           </h2>
@@ -119,7 +119,7 @@ export default function SkillsBento() {
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h3 className="font-serif text-[1.45rem] font-bold leading-snug tracking-[-0.02em] text-fg">
+                    <h3 className="font-display text-[1.5rem] font-bold leading-snug tracking-[-0.025em] text-fg">
                       {cat.title}
                     </h3>
                     <p className="mt-1 font-mono text-[11px] font-medium leading-relaxed text-muted">
@@ -134,13 +134,13 @@ export default function SkillsBento() {
                   />
                 </div>
 
-                <p className="mt-4 max-w-[54ch] font-sans text-[14.5px] leading-[1.7] text-muted">
+                <p className="mt-4 max-w-[54ch] font-sans text-[15px] leading-[1.7] text-muted">
                   {cat.description}
                 </p>
 
                 <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-line pt-4 font-mono text-[11.5px] text-fg">
                   {cat.skills.map((skill) => (
-                    <li key={skill} className="truncate">
+                    <li key={skill} className="min-w-0 break-words leading-snug">
                       {skill}
                     </li>
                   ))}

@@ -69,8 +69,8 @@
 }
 
 @theme {
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
   --font-devanagari: var(--font-noto-serif-devanagari), "Noto Serif Devanagari", serif;
 
@@ -118,6 +118,7 @@
 
   html {
     scroll-behavior: smooth;
+    scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: #ffffff;
@@ -136,9 +137,9 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-serif, ui-sans-serif, system-ui, sans-serif);
+    font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
     font-weight: 700;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
@@ -205,10 +206,10 @@
   }
 
   .display {
-    font-family: var(--font-serif, ui-sans-serif, system-ui, sans-serif);
+    font-family: var(--font-display, ui-sans-serif, system-ui, sans-serif);
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.04;
+    line-height: 1.02;
   }
 
   .underline-flag {
