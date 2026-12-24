@@ -405,6 +405,11 @@
   background: rgba(13, 14, 18, 0.72);
 }
 
+/* Native dialog backdrop for the photo archive lightbox. */
+.photo-dialog::backdrop {
+  background: rgba(13, 14, 18, 0.72);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

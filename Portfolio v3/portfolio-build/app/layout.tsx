@@ -7,9 +7,7 @@ import {
 } from "next/font/google";
 import MotionProvider from "@/components/MotionProvider";
 import {
-  SITE_CANONICAL_URL,
   SITE_DESCRIPTION,
-  SITE_LAST_MODIFIED,
   SITE_NAME,
   SITE_TITLE,
   SITE_URL,
@@ -117,51 +115,6 @@ export const metadata: Metadata = {
   },
 };
 
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  "@id": `${SITE_CANONICAL_URL}#profile`,
-  url: SITE_CANONICAL_URL,
-  dateModified: SITE_LAST_MODIFIED.toISOString(),
-  mainEntity: {
-    "@type": "Person",
-    "@id": `${SITE_CANONICAL_URL}#person`,
-    name: SITE_NAME,
-    url: SITE_CANONICAL_URL,
-    image: `${SITE_URL}/assets/prashant-cutout.webp`,
-    jobTitle: "Java Backend Engineer",
-    description:
-      "Java & Spring Boot backend engineer building stateless JWT-secured REST APIs, containerized with Docker, deployed to AWS EC2.",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Jabalpur",
-      addressRegion: "Madhya Pradesh",
-      addressCountry: "IN",
-    },
-    alumniOf: {
-      "@type": "CollegeOrUniversity",
-      name: "Jabalpur Engineering College",
-    },
-    knowsAbout: [
-      "Java",
-      "Spring Boot",
-      "Spring Security",
-      "REST API",
-      "Docker",
-      "AWS EC2",
-      "Nginx",
-      "MySQL",
-      "PostgreSQL",
-      "JWT Authentication",
-    ],
-    sameAs: [
-      "https://github.com/PrashantOmBairagi",
-      "https://www.linkedin.com/in/prashant-bairagi-kmlpr/",
-      "https://leetcode.com/u/prashantbairagi2018/",
-    ],
-  },
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -170,20 +123,7 @@ export default function RootLayout({
       lang="en"
       className={`${archivo.variable} ${hankenGrotesk.variable} ${plexMono.variable} ${notoSerifDevanagari.variable}`}
     >
-      <head>
-        {/*
-          Next's Metadata API collapses a root URL back to its origin, which
-          drops the trailing slash from `rel="canonical"` and `og:url`. Declare
-          both explicitly so HTML matches the JSON-LD, sitemap, and robots URLs.
-        */}
-        <link rel="canonical" href={SITE_CANONICAL_URL} />
-        <meta property="og:url" content={SITE_CANONICAL_URL} />
-      </head>
       <body className="antialiased">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
-        />
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
