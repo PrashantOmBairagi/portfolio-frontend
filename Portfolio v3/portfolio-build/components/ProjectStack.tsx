@@ -16,6 +16,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { useState } from "react";
+import WorksShowcase from "./WorksShowcase";
 
 interface Metric {
   label: string;
@@ -494,7 +495,11 @@ export default function ProjectStack() {
             <span className="text-fg">Maintained systems with active users.</span>
           </p>
         </header>
+      </div>
 
+      <WorksShowcase />
+
+      <div className="shell">
         {/* Featured flagship project — Kharcha Pani (full-width spread) */}
         <article
           className="border-t border-line py-12 lg:py-16"

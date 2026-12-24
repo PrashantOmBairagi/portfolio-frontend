@@ -27,6 +27,14 @@
   width: clamp(180px, 18vw, 220px);
 }
 
+.ant {
+  display: block;
+  width: clamp(64px, 8vw, 96px);
+  height: auto;
+  color: #f5f3ef;
+  margin-bottom: -2px;
+}
+
 .track {
   display: block;
   width: 100%;
