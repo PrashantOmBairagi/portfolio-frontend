@@ -5,16 +5,19 @@ import CoverflowCarousel, { type CoverflowImage } from "./CoverflowCarousel";
 
 const WORKS_IMAGES: CoverflowImage[] = [
   {
-    srcUrl: "/assets/works/portfolio-hero.jpg",
-    alt: "Portfolio — Prashant Bairagi homepage",
-  },
-  {
     srcUrl: "/assets/works/kharchapani-hero.jpg",
     alt: "Kharcha Pani — Live finance app homepage",
+    href: "https://www.kharchapani.live/",
   },
   {
     srcUrl: "/assets/works/deluxe-college-hero.jpg",
-    alt: "Deluxe College JEC — Live web app homepage",
+    alt: "Deluxe College JEC — Live music player homepage",
+    href: "https://deluxe-college-jec.vercel.app/",
+  },
+  {
+    srcUrl: "/assets/works/portfolio-hero.jpg",
+    alt: "Portfolio — Prashant Bairagi homepage",
+    href: "https://www.prashantbairagi.tech/",
   },
 ];
 
@@ -26,50 +29,73 @@ type ResponsiveDims = {
   gap: number;
   arrowSize: number;
   stageHeight: number;
+  arrowPlacement: "overlay" | "below";
 };
 
 function getDims(width: number): ResponsiveDims {
-  if (width < 640) {
+  const w = Math.max(320, width);
+
+  if (w < 640) {
+    const activeWidth = Math.round(w * 0.6);
+    const restWidth = Math.round(activeWidth * 0.23);
+    const gap = Math.max(10, Math.round(w * 0.03));
+    const activeHeight = Math.round(activeWidth / 1.6);
+    const restHeight = Math.round(restWidth * 2);
+    const arrowSize = w < 360 ? 36 : 40;
     return {
-      activeWidth: 250,
-      activeHeight: 166,
-      restWidth: 58,
-      restHeight: 120,
-      gap: 12,
-      arrowSize: 40,
-      stageHeight: 240,
+      activeWidth,
+      activeHeight,
+      restWidth,
+      restHeight,
+      gap,
+      arrowSize,
+      stageHeight: activeHeight + 60 + arrowSize + 14,
+      arrowPlacement: "below",
     };
   }
-  if (width < 1024) {
+
+  if (w < 1024) {
+    const activeWidth = Math.round(w * 0.54);
+    const restWidth = Math.round(activeWidth * 0.29);
+    const gap = Math.max(14, Math.round(w * 0.03));
+    const activeHeight = Math.round(activeWidth / 1.6);
+    const restHeight = Math.round(restWidth * 1.58);
+    const arrowSize = Math.round(Math.min(56, Math.max(44, activeWidth * 0.11)));
     return {
-      activeWidth: 440,
-      activeHeight: 292,
-      restWidth: 130,
-      restHeight: 205,
-      gap: 20,
-      arrowSize: 48,
-      stageHeight: 360,
+      activeWidth,
+      activeHeight,
+      restWidth,
+      restHeight,
+      gap,
+      arrowSize,
+      stageHeight: activeHeight + 60 + arrowSize + 14,
+      arrowPlacement: "below",
     };
   }
-  if (width >= 1440) {
-    return {
-      activeWidth: 680,
-      activeHeight: 440,
-      restWidth: 260,
-      restHeight: 320,
-      gap: 36,
-      arrowSize: 56,
-      stageHeight: 500,
-    };
-  }
+
+  const late = Math.min(1, Math.max(0, (w - 1280) / 160));
+  const fitActive = Math.floor((w - 120) / 1.766);
+  const activeWidth = Math.min(
+    Math.round(600 + 80 * late),
+    Math.max(480, fitActive),
+  );
+  const restRatio = (1 / 3) * (1 - late) + 0.382 * late;
+  const restWidth = Math.round(activeWidth * restRatio);
+  const gap = Math.round(activeWidth * 0.052);
+  const activeHeight = Math.round(activeWidth / 1.6);
+  const restHeight = Math.round(
+    restWidth * (1.35 * (1 - late) + 1.23 * late),
+  );
+  const arrowSize = Math.round(Math.min(56, Math.max(46, activeWidth * 0.093)));
   return {
-    activeWidth: 600,
-    activeHeight: 400,
-    restWidth: 200,
-    restHeight: 270,
-    gap: 30,
-    arrowSize: 56,
-    stageHeight: 460,
+    activeWidth,
+    activeHeight,
+    restWidth,
+    restHeight,
+    gap,
+    arrowSize,
+    stageHeight: activeHeight + 84,
+    arrowPlacement: "overlay",
   };
 }
 
@@ -99,6 +125,7 @@ export default function WorksShowcase() {
           arrowBackground="#FFFFFF"
           arrowSize={dims.arrowSize}
           arrowPosition={95}
+          arrowPlacement={dims.arrowPlacement}
           autoplay={false}
           transition={{
             type: "tween",

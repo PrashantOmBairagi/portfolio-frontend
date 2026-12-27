@@ -28,6 +28,7 @@ export type CoverflowImage = {
   src?: string | { src: string; srcSet?: string };
   srcUrl?: string;
   alt?: string;
+  href?: string;
 };
 
 export type CoverflowTransition = {
@@ -50,6 +51,7 @@ export type CoverflowCarouselProps = {
   arrowBackground?: string;
   arrowSize?: number;
   arrowPosition?: number;
+  arrowPlacement?: "overlay" | "below";
   autoplay?: boolean;
   autoplayDirection?: "leftToRight" | "rightToLeft";
   transition?: CoverflowTransition;
@@ -149,7 +151,6 @@ function Card({
   gap,
   radius,
   gradient,
-  onSelect,
 }: {
   item: CoverflowImage | undefined;
   index: number;
@@ -160,10 +161,12 @@ function Card({
   gap: number;
   radius: number;
   gradient: string;
-  onSelect: ((index: number) => void) | undefined;
 }) {
   const src = resolveItemSrc(item);
   const srcSet = resolveImageSrcSet(item?.src);
+  const alt = item?.alt || "";
+  const href = item?.href?.trim() || undefined;
+  const isExternal = href ? /^https?:\/\//i.test(href) : false;
 
   const x = useTransform(pos, (p: number) =>
     xForRel(relOf(index, p, count), sizing, gap),
@@ -201,7 +204,6 @@ function Card({
 
   return (
     <motion.div
-      onClick={onSelect ? () => onSelect(index) : undefined}
       style={{
         position: "absolute",
         left: "50%",
@@ -209,10 +211,18 @@ function Card({
         x,
         zIndex,
         opacity,
-        cursor: onSelect ? "pointer" : "default",
       }}
     >
-      <motion.div
+      <motion.a
+        href={href}
+        target={isExternal ? "_blank" : undefined}
+        rel={isExternal ? "noopener noreferrer" : undefined}
+        aria-label={
+          href
+            ? `${alt}${isExternal ? " (opens in a new tab)" : ""}`
+            : undefined
+        }
+        draggable={false}
         style={{
           x: "-50%",
           y: "-50%",
@@ -220,15 +230,22 @@ function Card({
           height,
           borderRadius,
           overflow: "hidden",
-          background: gradient,
+          background: src ? "#ffffff" : gradient,
           boxShadow,
+          display: "block",
+          cursor: href ? "pointer" : "default",
+          textDecoration: "none",
+          color: "inherit",
+          WebkitTapHighlightColor: "transparent",
         }}
       >
         {src ? (
           <img
             src={src}
             srcSet={srcSet}
-            alt={item?.alt || ""}
+            alt={alt}
+            loading="lazy"
+            decoding="async"
             draggable={false}
             style={{
               width: "100%",
@@ -241,7 +258,7 @@ function Card({
             }}
           />
         ) : null}
-      </motion.div>
+      </motion.a>
     </motion.div>
   );
 }
@@ -257,6 +274,7 @@ function ArrowButton({
   background,
   size,
   position,
+  placement,
 }: {
   side: "left" | "right";
   onClick: () => void;
@@ -264,24 +282,31 @@ function ArrowButton({
   background: string;
   size: number;
   position: number;
+  placement: "overlay" | "below";
 }) {
   const isLeft = side === "left";
   const p = Math.max(0, Math.min(100, position));
   const inset = `calc((50% - ${size}px) * ${(100 - p) / 100})`;
+  const positionStyle: React.CSSProperties =
+    placement === "below"
+      ? { position: "relative" }
+      : {
+          position: "absolute",
+          top: "50%",
+          [isLeft ? "left" : "right"]: inset,
+          transform: "translateY(-50%)",
+        };
   return (
     <button
       type="button"
-      aria-label={isLeft ? "Previous" : "Next"}
+      aria-label={isLeft ? "Previous project" : "Next project"}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
         onClick();
       }}
       style={{
-        position: "absolute",
-        top: "50%",
-        [isLeft ? "left" : "right"]: inset,
-        transform: "translateY(-50%)",
+        ...positionStyle,
         width: size,
         height: size,
         borderRadius: "50%",
@@ -336,6 +361,7 @@ const COMPONENT_DEFAULTS = {
   arrowBackground: "#FFFFFF",
   arrowSize: 56,
   arrowPosition: 95,
+  arrowPlacement: "overlay" as const,
   autoplay: false,
   autoplayDirection: "rightToLeft" as const,
   transition: {
@@ -361,6 +387,7 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
     arrowBackground,
     arrowSize,
     arrowPosition,
+    arrowPlacement,
     autoplay,
     autoplayDirection,
     transition: transitionProp,
@@ -406,11 +433,15 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
   const dirRef = useRef(1);
   const dwellAccRef = useRef(0);
   const moveDurRef = useRef(moveDur);
-  moveDurRef.current = moveDur;
   const dwellRef = useRef(dwell);
-  dwellRef.current = dwell;
   const reducedRef = useRef(prefersReducedMotion);
-  reducedRef.current = prefersReducedMotion;
+  const tickRef = useRef<(t: number) => void>(() => {});
+
+  useEffect(() => {
+    moveDurRef.current = moveDur;
+    dwellRef.current = dwell;
+    reducedRef.current = prefersReducedMotion;
+  }, [moveDur, dwell, prefersReducedMotion]);
 
   const tick = useCallback(
     (t: number) => {
@@ -432,7 +463,7 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
             dwellAccRef.current = 0;
             targetRef.current += dirRef.current;
           }
-          rafRef.current = requestAnimationFrame(tick);
+          rafRef.current = requestAnimationFrame((nextT) => tickRef.current(nextT));
           return;
         }
         rafRef.current = null;
@@ -441,17 +472,21 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
       }
 
       pos.set(cur + Math.sign(diff) * step);
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = requestAnimationFrame((nextT) => tickRef.current(nextT));
     },
     [pos],
   );
 
+  useEffect(() => {
+    tickRef.current = tick;
+  }, [tick]);
+
   const ensureRunning = useCallback(() => {
     if (rafRef.current == null) {
       lastTRef.current = null;
-      rafRef.current = requestAnimationFrame(tick);
+      rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
     }
-  }, [tick]);
+  }, []);
 
   const goNext = useCallback(() => {
     targetRef.current += 1;
@@ -462,18 +497,6 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
     targetRef.current -= 1;
     ensureRunning();
   }, [ensureRunning]);
-
-  const goTo = useCallback(
-    (index: number) => {
-      const cur = targetRef.current;
-      let d = index - cur;
-      d = ((d % count) + count) % count;
-      if (d > count / 2) d -= count;
-      targetRef.current = cur + d;
-      ensureRunning();
-    },
-    [ensureRunning, count],
-  );
 
   useEffect(() => {
     return () => {
@@ -526,7 +549,6 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
     outline: "none",
   };
 
-  const selectable = !isStatic && !autoplay;
   const cards = images.map((img, i) => (
     <Card
       key={i}
@@ -539,14 +561,17 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
       gap={gap}
       radius={radius}
       gradient={GRADIENT_FALLBACKS[i % GRADIENT_FALLBACKS.length]}
-      onSelect={selectable ? goTo : undefined}
     />
   ));
 
-  const arrows = showArrows && count > 1 && (
+  const hasArrows = Boolean(showArrows && count > 1);
+  const controlsBelow = hasArrows && arrowPlacement === "below";
+  const controlsHeight = controlsBelow ? arrowSize + 14 : 0;
+  const arrowButtons = hasArrows ? (
     <>
       <ArrowButton
         side="left"
+        placement={controlsBelow ? "below" : "overlay"}
         onClick={isStatic ? () => {} : goPrev}
         color={arrowColor}
         background={arrowBackground}
@@ -555,6 +580,7 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
       />
       <ArrowButton
         side="right"
+        placement={controlsBelow ? "below" : "overlay"}
         onClick={isStatic ? () => {} : goNext}
         color={arrowColor}
         background={arrowBackground}
@@ -562,10 +588,13 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
         position={arrowPosition}
       />
     </>
-  );
+  ) : null;
 
   return (
     <div
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Featured projects"
       tabIndex={0}
       onMouseEnter={() => {
         isHoveredRef.current = true;
@@ -584,7 +613,10 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
       <div
         style={{
           position: "absolute",
-          inset: 0,
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: controlsHeight,
           overflowX: "clip",
           overflowY: "visible",
           isolation: "isolate",
@@ -593,7 +625,25 @@ export default function CoverflowCarousel(props: CoverflowCarouselProps) {
       >
         {cards}
       </div>
-      {arrows}
+      {hasArrows &&
+        (controlsBelow ? (
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              bottom: 0,
+              transform: "translateX(-50%)",
+              display: "flex",
+              alignItems: "center",
+              gap: 14,
+              zIndex: 10,
+            }}
+          >
+            {arrowButtons}
+          </div>
+        ) : (
+          arrowButtons
+        ))}
     </div>
   );
 }
