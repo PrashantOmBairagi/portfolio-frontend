@@ -16,7 +16,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { useState } from "react";
-import WorksShowcase from "./WorksShowcase";
+import DotRevealShowcase from "./DotRevealShowcase";
 
 interface Metric {
   label: string;
@@ -497,7 +497,7 @@ export default function ProjectStack() {
         </header>
       </div>
 
-      <WorksShowcase />
+      <DotRevealShowcase />
 
       <div className="shell">
         {/* Featured flagship project — Kharcha Pani (full-width spread) */}
